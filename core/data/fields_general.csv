@@ -1,0 +1,360 @@
+Count;;NN;Count
+Status;;NN;Status
+StreamCount;;NN;Count of stream of this kind
+StreamKind;;NN;Kind of stream
+StreamKind/String;;NN;Kind of stream
+StreamKindID;;NN;Stream identifier
+StreamKindPos;;NN;Stream identifier
+StreamOrder;;NY;StreamOrder
+FirstPacketOrder;;NY;FirstPacketOrder
+Inform;;NN;Inform
+ID;;NY;ID
+ID/String;;YN;ID
+OriginalSourceMedium_ID;;NY;ID in the original source medium
+OriginalSourceMedium_ID/String;;YN;ID in the original source medium
+UniqueID;;NY;Unique ID
+UniqueID/String;;YN;Unique ID
+MenuID;;NY;Menu ID
+MenuID/String;;YN;Menu ID
+GeneralCount;;NY;GeneralCount
+VideoCount;;NY;Count of video streams
+AudioCount;;NY;Count of audio streams
+TextCount;;NY;Count of text streams
+OtherCount;;NY;OtherCount
+ImageCount;;NY;Count of image streams
+MenuCount;;NY;Count of menu streams
+Video_Format_List;;NN;Video Format List
+Video_Format_WithHint_List;;NN;Video Format WithHint List
+Video_Codec_List;;NN;Codecs Video
+Video_Language_List;;NN;Video Language List
+Audio_Format_List;;NN;Audio Format List
+Audio_Format_WithHint_List;;NN;Audio Format WithHint List
+Audio_Codec_List;;NN;Audio codecs
+Audio_Language_List;;NN;Audio Language List
+Audio_Channels_Total;;NN;Audio Channels Total
+Text_Format_List;;NN;Text Format List
+Text_Format_WithHint_List;;NN;Text Format WithHint List
+Text_Codec_List;;NN;Text codecs
+Text_Language_List;;NN;Text Language List
+Other_Format_List;;NN;Other Format List
+Other_Format_WithHint_List;;NN;Other Format WithHint List
+Other_Codec_List;;NN;Other Codec List
+Other_Language_List;;NN;Other Language List
+Image_Format_List;;NN;Image Format List
+Image_Format_WithHint_List;;NN;Image Format WithHint List
+Image_Codec_List;;NN;Codecs Image
+Image_Language_List;;NN;Image Language List
+Menu_Format_List;;NN;Menu Format List
+Menu_Format_WithHint_List;;NN;Menu Format WithHint List
+Menu_Codec_List;;NN;Menu codecs
+Menu_Language_List;;NN;Menu Language List
+CompleteName;;YN;Complete name
+FolderName;;NN;Folder name
+FileNameExtension;;NN;File name extension
+FileName;;NN;File name
+FileExtension;;NY;File extension
+CompleteName_Last;;YY;CompleteName Last
+FolderName_Last;;NN;FolderName Last
+FileNameExtension_Last;;NN;FileNameExtension Last
+FileName_Last;;NN;FileName Last
+FileExtension_Last;;NN;FileExtension Last
+Format;;NY;Format
+Format/String;;YN;Format
+Format/Info;;YN;Format/Info
+Format/Url;;NN;Format/Url
+Format/Extensions;;NN;Format/Extensions usually used
+Format_Commercial;;NN;Commercial name
+Format_Commercial_IfAny;;YY;Commercial name
+Format_Version;;YY;Format version
+Format_Profile;;YY;Format profile
+Format_Level;;YY;Format level
+Format_Compression;;YY;Compression
+Format_Settings;;YY;Format settings
+Format_AdditionalFeatures;;NY;Format AdditionalFeatures
+CompliantWith;;YY;Compliant with
+InternetMediaType;;NN;Internet media type
+CodecID;;NY;Codec ID
+CodecID/String;;YN;Codec ID
+CodecID/Info;;YN;Codec ID/Info
+CodecID/Hint;;YN;Codec ID/Hint
+CodecID/Url;;NN;Codec ID/Url
+CodecID_Description;;YY;Description of the codec
+CodecID_Version;;NY;CodecID Version
+CodecID_Compatible;;NY;CodecID Compatible
+Interleaved;;NY;Interleaved
+Codec;;NN;Codec
+Codec/String;;NN;Codec
+Codec/Info;;NN;Codec/Info
+Codec/Url;;NN;Codec/Url
+Codec/Extensions;;NN;Codec/Extensions usually used
+Codec_Settings;;NN;Codec settings
+Codec_Settings_Automatic;;NN;Codec Settings Automatic
+FileSize; byte;NY;File size
+FileSize/String;;YN;File size
+FileSize/String1;;NN;File size
+FileSize/String2;;NN;File size
+FileSize/String3;;NN;File size
+FileSize/String4;;NN;File size
+Duration; ms;NY;Duration
+Duration/String;;YN;Duration
+Duration/String1;;NN;Duration
+Duration/String2;;NN;Duration
+Duration/String3;;NN;Duration
+Duration/String4;;NN;Duration
+Duration/String5;;NN;Duration
+Duration_Start; ms;NY;Start time
+Duration_Start/String;;YN;Start time
+Duration_Start/String1;;NN;Start time
+Duration_Start/String2;;NN;Start time
+Duration_Start/String3;;NN;Start time
+Duration_Start/String4;;NN;Start time
+Duration_Start/String5;;NN;Start time
+Duration_End; ms;NY;End time
+Duration_End/String;;YN;End time
+Duration_End/String1;;NN;End time
+Duration_End/String2;;NN;End time
+Duration_End/String3;;NN;End time
+Duration_End/String4;;NN;End time
+Duration_End/String5;;NN;End time
+OverallBitRate_Mode;;NY;Overall bit rate mode
+OverallBitRate_Mode/String;;YN;Overall bit rate mode
+OverallBitRate; bps;NY;Overall bit rate
+OverallBitRate/String;;YN;Overall bit rate
+OverallBitRate_Minimum; bps;NY;Minimum Overall bit rate
+OverallBitRate_Minimum/String;;YN;Minimum Overall bit rate
+OverallBitRate_Nominal; bps;NY;Nominal Overall bit rate
+OverallBitRate_Nominal/String;;YN;Nominal Overall bit rate
+OverallBitRate_Maximum; bps;NY;Maximum Overall bit rate
+OverallBitRate_Maximum/String;;YN;Maximum Overall bit rate
+FrameRate; fps;NY;Frame rate
+FrameRate/String;;YN;Frame rate
+FrameRate_Num;;NY;FrameRate Num
+FrameRate_Den;;NY;FrameRate Den
+FrameCount;;NY;Frame count
+Delay; ms;NN;Delay
+Delay/String;;NN;Delay
+Delay/String1;;NN;Delay
+Delay/String2;;NN;Delay
+Delay/String3;;NN;Delay
+Delay/String4;;NN;Delay
+Delay/String5;;NN;Delay
+Delay_Settings;;NY;Delay Settings
+Delay_DropFrame;;NY;Delay DropFrame
+Delay_Source;;NY;Delay, origin
+Delay_Source/String;;NN;Delay, origin
+StreamSize; byte;NY;Stream size
+StreamSize/String;;NN;Stream size
+StreamSize/String1;;NN;Stream size
+StreamSize/String2;;NN;Stream size
+StreamSize/String3;;NN;Stream size
+StreamSize/String4;;NN;Stream size
+StreamSize/String5;;NN;Stream size
+StreamSize_Proportion;;NN;Proportion of this stream
+StreamSize_Demuxed; byte;NN;Stream size when demuxed
+StreamSize_Demuxed/String;;NN;Stream size when demuxed
+StreamSize_Demuxed/String1;;NN;Stream size when demuxed
+StreamSize_Demuxed/String2;;NN;Stream size when demuxed
+StreamSize_Demuxed/String3;;NN;Stream size when demuxed
+StreamSize_Demuxed/String4;;NN;Stream size when demuxed
+StreamSize_Demuxed/String5;;NN;Stream size when demuxed
+HeaderSize;;NY;HeaderSize
+DataSize;;NY;DataSize
+FooterSize;;NY;FooterSize
+IsStreamable;;NY;IsStreamable
+Album_ReplayGain_Gain; dB;NY;Album replay gain
+Album_ReplayGain_Gain/String;;YN;Album replay gain
+Album_ReplayGain_Peak;;YY;Album replay gain peak
+Encryption;;YN;Encryption
+Encryption_Format;;NY;Encryption Format
+Encryption_Length;;NY;Encryption Length
+Encryption_Method;;NY;Encryption Method
+Encryption_Mode;;NY;Encryption Mode
+Encryption_Padding;;NY;Encryption Padding
+Encryption_InitializationVector;;NY;Encryption InitializationVector
+UniversalAdID/String;;YN;Universal Ad ID
+UniversalAdID_Registry;;NY;Universal Ad ID registry
+UniversalAdID_Value;;NY;Universal Ad ID value
+Title;;YY;Title
+Title_More;;YY;Title, more info
+Title/Url;;YN;Title/Url
+Domain;;YY;Domain
+Collection;;YY;Collection
+Season;;YY;Season
+Season_Position;;YY;Season Position
+Season_Position_Total;;YY;Season Position Total
+Movie;;NY;Movie name
+Movie_More;;NY;Movie More
+Movie/Country;;NY;Movie name/Country
+Movie/Url;;NN;Movie name/Url
+Album;;YY;Album
+Album_More;;YY;Album More
+Album/Sort;;YY;Album/Sorted by
+Album/Performer;;YY;Album/Performer
+Album/Performer/Sort;;YY;Album/Performer/Sort
+Album/Performer/Url;;YN;Album/Performer/Url
+Comic;;YY;Comic
+Comic_More;;YY;Comic More
+Comic/Position_Total;;YY;Comic/Total
+Part;;YY;Part
+Part/Position;;YY;Part/Position
+Part/Position_Total;;YY;Part/Total
+Reel;;YY;Reel
+Reel/Position;;YY;Reel/Position
+Reel/Position_Total;;YY;Reel/Total
+Track;;NY;Track name
+Track_More;;NY;Track More
+Track/Url;;NN;Track name/Url
+Track/Sort;;YY;Track name/Sorted by
+Track/Position;;YY;Track name/Position
+Track/Position_Total;;YY;Track name/Total
+PackageName;;YY;Package name
+Grouping;;YY;Grouping
+Chapter;;YY;Chapter
+SubTrack;;YY;SubTrack
+Original/Album;;YY;Original/Album
+Original/Movie;;YY;Original/Movie name
+Original/Part;;YY;Original/Part
+Original/Track;;YY;Original/Track name
+Compilation;Yes;NY;Compilation
+Compilation/String;;YN;Compilation
+Performer;;YY;Performer
+Performer/Sort;;YY;Performer/Sorted by
+Performer/Url;;YN;Performer/Url
+Original/Performer;;YY;Original/Performer
+Accompaniment;;YY;Accompaniment
+Composer;;YY;Composer
+Composer/Nationality;;YY;Composer/Nationality
+Composer/Sort;;YY;Composer/Sorted by
+Arranger;;YY;Arranger
+Lyricist;;YY;Lyricist
+Original/Lyricist;;YY;Original/Lyricist
+Conductor;;YY;Conductor
+Director;;YY;Director
+CoDirector;;YY;Codirector
+AssistantDirector;;YY;AssistantDirector
+DirectorOfPhotography;;YY;Director of photography
+SoundEngineer;;YY;Sound engineer
+ArtDirector;;YY;ArtDirector
+ProductionDesigner;;YY;Production designer
+Choreographer;;YY;Choreographer
+CostumeDesigner;;YY;Costume designer
+Actor;;YY;Actor
+Actor_Character;;YY;Character played
+WrittenBy;;YY;Written by
+ScreenplayBy;;YY;Screenplay by
+EditedBy;;YY;Edited by
+CommissionedBy;;YY;Commissioned by
+Producer;;YY;Producer
+CoProducer;;YY;Coproducer
+ExecutiveProducer;;YY;Executive producer
+MusicBy;;YY;Music by
+DistributedBy;;YY;Distributed by
+OriginalSourceForm/DistributedBy;;YY;Original source form/Distributed by
+MasteredBy;;YY;Mastered by
+EncodedBy;;YY;Encoded by
+RemixedBy;;YY;Remixed by
+ProductionStudio;;YY;Production studio
+ThanksTo;;YY;Thanks to
+Publisher;;YY;Publisher
+Publisher/URL;;YY;Publisher/URL
+Label;;YY;Label
+Genre;;YY;Genre
+PodcastCategory;;YY;Podcast category
+Mood;;YY;Mood
+ContentType;;YY;ContentType
+Subject;;YY;Subject
+Description;;YY;Description
+Keywords;;YY;Keywords
+Summary;;YY;Summary
+Synopsis;;YY;Synopsis
+Period;;YY;Period
+LawRating;;YY;Law rating
+LawRating_Reason;;YY;LawRating Reason
+ICRA;;YY;ICRA
+Released_Date;;YY;Released date
+Original/Released_Date;;YY;Original/Released date
+Recorded_Date;;YY;Recorded date
+Encoded_Date;;YY;Encoded date
+Tagged_Date;;YY;Tagged date
+Written_Date;;YY;Written date
+Mastered_Date;;YY;Mastered date
+File_Created_Date;;NY;File creation date
+File_Created_Date_Local;;NY;File creation date (local)
+File_Modified_Date;;NY;File last modification date
+File_Modified_Date_Local;;NY;File last modification date (local)
+Recorded_Location;;YY;Recorded location
+Written_Location;;YY;Written location
+Archival_Location;;YY;Archival location
+Encoded_Application;;NY;Writing application
+Encoded_Application/String;;YN;Writing application
+Encoded_Application_CompanyName;;NY;Encoded Application CompanyName
+Encoded_Application_Name;;NY;Encoded Application Name
+Encoded_Application_Version;;NY;Encoded Application Version
+Encoded_Application_Url;;NY;Encoded Application Url
+Encoded_Library;;NY;Writing library
+Encoded_Library/String;;YN;Writing library
+Encoded_Library_CompanyName;;NY;Encoded Library CompanyName
+Encoded_Library_Name;;NY;Encoded Library Name
+Encoded_Library_Version;;NY;Encoded Library Version
+Encoded_Library_Date;;NY;Encoded Library Date
+Encoded_Library_Settings;;YY;Encoding settings
+Encoded_OperatingSystem;;NY;Writing operating system
+Encoded_OperatingSystem/String;;YN;Writing operating system
+Encoded_OperatingSystem_CompanyName;;NY;Encoded OperatingSystem CompanyName
+Encoded_OperatingSystem_Name;;NY;Encoded OperatingSystem Name
+Encoded_OperatingSystem_Version;;NY;Encoded OperatingSystem Version
+Encoded_Hardware;;NY;Writing hardware
+Encoded_Hardware/String;;YN;Writing hardware
+Encoded_Hardware_CompanyName;;NY;Encoded Hardware CompanyName
+Encoded_Hardware_Name;;NY;Encoded Hardware Name
+Encoded_Hardware_Model;;NY;Encoded Hardware Model
+Encoded_Hardware_Version;;NY;Encoded Hardware Version
+Cropped;;YY;Crop dimensions
+Dimensions;;YY;Dimensions
+DotsPerInch;;YY;Dots per inch
+Lightness;;YY;Lightness
+OriginalSourceMedium;;YY;Original source medium
+OriginalSourceForm;;YY;Original source form
+OriginalSourceForm/NumColors;;YY;Original source form/Number of colors
+OriginalSourceForm/Name;;YY;Original source form/Name
+OriginalSourceForm/Cropped;;YY;Original source form/Crop dimensions
+OriginalSourceForm/Sharpness;;YY;Original source form/Sharpness
+Tagged_Application;;YY;Tagging application
+BPM;;YY;BPM
+ISRC;;YY;ISRC
+ISBN;;YY;ISBN
+ISAN;;YY;ISAN
+BarCode;;YY;BarCode
+LCCN;;YY;LCCN
+UMID;;YY;UMID
+CatalogNumber;;YY;Catalog number 
+LabelCode;;YY;LabelCode
+Owner;;YY;Owner
+Copyright;;YY;Copyright
+Copyright/Url;;YY;Copyright/Url
+Producer_Copyright;;YY;Producer Copyright
+TermsOfUse;;YY;Terms of use
+ServiceName;;YY;Service name
+ServiceChannel;;YY;Service channel number
+Service/Url;;YY;Service/Url
+ServiceProvider;;YY;Service provider
+ServiceProvider/Url;;YN;Service provider/Url
+ServiceType;;YY;Service type
+NetworkName;;YY;Network name
+OriginalNetworkName;;YY;Original network name
+Country;;YY;Country
+TimeZone;;YY;Timezone
+Cover;;YY;Cover
+Cover_Description;;YY;Cover description
+Cover_Type;;YY;Cover type
+Cover_Mime;;YY;Cover MIME
+Cover_Data;;NY;Cover Data
+Lyrics;;YY;Lyrics
+Comment;;YY;Comment
+Rating;;YY;Rating
+Added_Date;;YY;Added date
+Played_First_Date;;YY;First played
+Played_Last_Date;;YY;Last played
+Played_Count;;YY;Times played
+EPG_Positions_Begin;;NY;EPG Positions Begin
+EPG_Positions_End;;NY;EPG Positions End

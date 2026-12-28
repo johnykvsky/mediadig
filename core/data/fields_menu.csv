@@ -1,0 +1,101 @@
+Count;;NN;Count
+Status;;NN;Status
+StreamCount;;NN;Count of stream of this kind
+StreamKind;;NN;Kind of stream
+StreamKind/String;;NN;Kind of stream
+StreamKindID;;NN;Stream identifier
+StreamKindPos;;NN;Stream identifier
+StreamOrder;;NY;StreamOrder
+FirstPacketOrder;;NY;FirstPacketOrder
+Inform;;NN;Inform
+ID;;NY;ID
+ID/String;;YN;ID
+OriginalSourceMedium_ID;;NY;ID in the original source medium
+OriginalSourceMedium_ID/String;;YN;ID in the original source medium
+UniqueID;;NY;Unique ID
+UniqueID/String;;YN;Unique ID
+MenuID;;NY;Menu ID
+MenuID/String;;YN;Menu ID
+Format;;NY;Format
+Format/String;;YN;Format
+Format/Info;;YN;Format/Info
+Format/Url;;NN;Format/Url
+Format_Commercial;;NN;Commercial name
+Format_Commercial_IfAny;;YY;Commercial name
+Format_Version;;YY;Format version
+Format_Profile;;YY;Format profile
+Format_Compression;;YY;Compression
+Format_Settings;;YY;Format settings
+Format_AdditionalFeatures;;NY;Format AdditionalFeatures
+CodecID;;YY;Codec ID
+CodecID/String;;YN;Codec ID
+CodecID/Info;;YN;Codec ID/Info
+CodecID/Hint;;YN;Codec ID/Hint
+CodecID/Url;;NN;Codec ID/Url
+CodecID_Description;;YN;Description of the codec
+Codec;;NN;Codec
+Codec/String;;NN;Codec
+Codec/Info;;NN;Codec/Info
+Codec/Url;;NN;Codec/Url
+Duration; ms;NY;Duration
+Duration/String;;YN;Duration
+Duration/String1;;NN;Duration
+Duration/String2;;NN;Duration
+Duration/String3;;NN;Duration
+Duration/String4;;NN;Duration
+Duration/String5;;NN;Duration
+Duration_Start;;YY;Start time
+Duration_End;;YY;End time
+Delay; ms;NY;Delay
+Delay/String;;NN;Delay
+Delay/String1;;NN;Delay
+Delay/String2;;NN;Delay
+Delay/String3;;NN;Delay
+Delay/String4;;NN;Delay
+Delay/String5;;NN;Delay
+Delay_Settings;;NY;Delay Settings
+Delay_DropFrame;;NY;Delay DropFrame
+Delay_Source;;NY;Delay, origin
+FrameRate_Mode;;NY;Frame rate mode
+FrameRate_Mode/String;;NN;Frame rate mode
+FrameRate; fps;NY;Frame rate
+FrameRate/String;;NN;Frame rate
+FrameRate_Num;;NY;FrameRate Num
+FrameRate_Den;;NY;FrameRate Den
+FrameCount;;NY;Frame count
+List_StreamKind;;NY;List StreamKind
+List_StreamPos;;NY;List StreamPos
+List;;NN;List
+List/String;;YN;List
+Title;;YY;Title
+Language;;NY;Language
+Language/String;;YN;Language
+Language/String1;;NN;Language
+Language/String2;;NN;Language
+Language/String3;;NN;Language
+Language/String4;;NN;Language
+Language_More;;YY;Language, more info
+ServiceKind;;NY;Service kind
+ServiceKind/String;;YN;Service kind
+ServiceName;;YY;Service name
+ServiceChannel;;YY;Service channel number
+Service/Url;;YY;Service/Url
+ServiceProvider;;YY;Service provider
+ServiceProvider/Url;;YN;Service provider/Url
+ServiceType;;YY;Service type
+NetworkName;;YY;Network name
+Original/NetworkName;;YY;Original/Network name
+Countries;;YY;Countries
+TimeZones;;YY;TimeZones
+LawRating;;YY;Law rating
+LawRating_Reason;;YY;LawRating Reason
+Disabled;Yes;NY;Disabled
+Disabled/String;;YN;Disabled
+Default;Yes;NY;Default
+Default/String;;YN;Default
+Forced;Yes;NY;Forced
+Forced/String;;YN;Forced
+AlternateGroup;Yes;NY;Alternate group
+AlternateGroup/String;;YN;Alternate group
+Chapters_Pos_Begin;;NN;Chapters Pos Begin
+Chapters_Pos_End;;NN;Chapters Pos End

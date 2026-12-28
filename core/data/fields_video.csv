@@ -1,0 +1,399 @@
+Count;;NN;Count
+Status;;NN;Status
+StreamCount;;NN;Count of stream of this kind
+StreamKind;;NN;Kind of stream
+StreamKind/String;;NN;Kind of stream
+StreamKindID;;NN;Stream identifier
+StreamKindPos;;NN;Stream identifier
+StreamOrder;;NY;StreamOrder
+FirstPacketOrder;;NY;FirstPacketOrder
+Inform;;NN;Inform
+ID;;NY;ID
+ID/String;;YN;ID
+OriginalSourceMedium_ID;;NY;ID in the original source medium
+OriginalSourceMedium_ID/String;;YN;ID in the original source medium
+UniqueID;;NY;Unique ID
+UniqueID/String;;YN;Unique ID
+MenuID;;NY;Menu ID
+MenuID/String;;YN;Menu ID
+Format;;NY;Format
+Format/String;;YN;Format
+Format/Info;;YN;Format/Info
+Format/Url;;NN;Format/Url
+Format_Commercial;;NN;Commercial name
+Format_Commercial_IfAny;;YY;Commercial name
+Format_Version;;YY;Format version
+Format_Profile;;YY;Format profile
+Format_Level;;YY;Format level
+Format_Tier;;YY;Format tier
+Format_Compression;;YY;Compression
+Format_AdditionalFeatures;;NY;Format AdditionalFeatures
+MultiView_BaseProfile;;YY;MultiView BaseProfile
+MultiView_Count;;YY;Count of views
+MultiView_Layout;;YY;MultiView Layout
+HDR_Format;;NY;HDR format
+HDR_Format/String;;YN;HDR format
+HDR_Format_Commercial;;NN;HDR Format Commercial
+HDR_Format_Version;;NY;HDR Format Version
+HDR_Format_Profile;;NY;HDR Format Profile
+HDR_Format_Level;;NY;HDR Format Level
+HDR_Format_Settings;;NY;HDR Format Settings
+HDR_Format_Compression;;NY;HDR Format Compression
+HDR_Format_Compatibility;;NY;HDR Format Compatibility
+Format_Settings;;YN;Format settings
+Format_Settings_BVOP;Yes;NY;Format settings, BVOP
+Format_Settings_BVOP/String;;YN;Format settings, BVOP
+Format_Settings_QPel;Yes;NY;Format settings, QPel
+Format_Settings_QPel/String;;YN;Format settings, QPel
+Format_Settings_GMC; warppoint;NY;Format settings, GMC
+Format_Settings_GMC/String;;YN;Format settings, GMC
+Format_Settings_Matrix;;NY;Format settings, Matrix
+Format_Settings_Matrix/String;;YN;Format settings, Matrix
+Format_Settings_Matrix_Data;;NY;Format Settings Matrix Data
+Format_Settings_CABAC;Yes;NY;Format settings, CABAC
+Format_Settings_CABAC/String;;YN;Format settings, CABAC
+Format_Settings_RefFrames; frame;NY;Format settings, Reference frames
+Format_Settings_RefFrames/String;;YN;Format settings, Reference frames
+Format_Settings_Pulldown;;YY;Format settings, Pulldown
+Format_Settings_Endianness;;NY;Format settings, Endianness
+Format_Settings_Packing;;NY;Format Settings Packing
+Format_Settings_FrameMode;;YY;Frame mode
+Format_Settings_GOP;;YY;Format settings, GOP
+Format_Settings_PictureStructure;;YY;Format settings, picture structure
+Format_Settings_Wrapping;;YY;Format settings, wrapping mode
+Format_Settings_SliceCount; slice per frame;NY;Format settings, Slice count
+Format_Settings_SliceCount/String;;YN;Format settings, Slice count
+InternetMediaType;;NN;Internet media type
+MuxingMode;;YY;Muxing mode
+CodecID;;YY;Codec ID
+CodecID/String;;YN;Codec ID
+CodecID/Info;;YN;Codec ID/Info
+CodecID/Hint;;YN;Codec ID/Hint
+CodecID/Url;;NN;Codec ID/Url
+CodecID_Description;;YN;Description of the codec
+Codec;;NN;Codec
+Codec/String;;NN;Codec
+Codec/Family;;NN;Codec/Family
+Codec/Info;;NN;Codec/Info
+Codec/Url;;NN;Codec/Url
+Codec/CC;;NN;Codec/CC
+Codec_Profile;;NN;Codec profile
+Codec_Description;;NN;Codec description
+Codec_Settings;;NN;Codec settings
+Codec_Settings_PacketBitStream;;NN;Codec settings, Packet bitstream
+Codec_Settings_BVOP;;NN;Codec settings, BVOP
+Codec_Settings_QPel;;NN;Codec settings, QPel
+Codec_Settings_GMC; warppoint;NN;Codec settings, GMC
+Codec_Settings_GMC/String;;NN;Codec settings, GMC
+Codec_Settings_Matrix;;NN;Codec settings, Matrix
+Codec_Settings_Matrix_Data;;NN;Codec Settings Matrix Data
+Codec_Settings_CABAC;;NN;Codec settings, CABAC
+Codec_Settings_RefFrames;;NN;Codec Settings RefFrames
+Duration; ms;NY;Duration
+Duration/String;;YN;Duration
+Duration/String1;;NN;Duration
+Duration/String2;;NN;Duration
+Duration/String3;;NN;Duration
+Duration/String4;;NN;Duration
+Duration/String5;;NN;Duration
+Duration_FirstFrame; ms;NY;Duration FirstFrame
+Duration_FirstFrame/String;;YN;Duration FirstFrame
+Duration_FirstFrame/String1;;NN;Duration FirstFrame
+Duration_FirstFrame/String2;;NN;Duration FirstFrame
+Duration_FirstFrame/String3;;NN;Duration FirstFrame
+Duration_FirstFrame/String4;;NN;Duration FirstFrame
+Duration_FirstFrame/String5;;NN;Duration FirstFrame
+Duration_LastFrame; ms;NY;Duration LastFrame
+Duration_LastFrame/String;;YN;Duration LastFrame
+Duration_LastFrame/String1;;NN;Duration LastFrame
+Duration_LastFrame/String2;;NN;Duration LastFrame
+Duration_LastFrame/String3;;NN;Duration LastFrame
+Duration_LastFrame/String4;;NN;Duration LastFrame
+Duration_LastFrame/String5;;NN;Duration LastFrame
+Source_Duration; ms;NY;Source duration
+Source_Duration/String;;YN;Source duration
+Source_Duration/String1;;NN;Source duration
+Source_Duration/String2;;NN;Source duration
+Source_Duration/String3;;NN;Source duration
+Source_Duration/String4;;NN;Source duration
+Source_Duration/String5;;NN;Source duration
+Source_Duration_FirstFrame; ms;NY;Source Duration FirstFrame
+Source_Duration_FirstFrame/String;;YN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String1;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String2;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String3;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String4;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String5;;NN;Source Duration FirstFrame
+Source_Duration_LastFrame; ms;NY;Source Duration LastFrame
+Source_Duration_LastFrame/String;;YN;Source Duration LastFrame
+Source_Duration_LastFrame/String1;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String2;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String3;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String4;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String5;;NN;Source Duration LastFrame
+BitRate_Mode;;NY;Bit rate mode
+BitRate_Mode/String;;YN;Bit rate mode
+BitRate; bps;NY;Bit rate
+BitRate/String;;YN;Bit rate
+BitRate_Minimum; bps;NY;Minimum bit rate
+BitRate_Minimum/String;;YN;Minimum bit rate
+BitRate_Nominal; bps;NY;Nominal bit rate
+BitRate_Nominal/String;;YN;Nominal bit rate
+BitRate_Maximum; bps;NY;Maximum bit rate
+BitRate_Maximum/String;;YN;Maximum bit rate
+BitRate_Encoded; bps;NY;Encoded bit rate
+BitRate_Encoded/String;;NN;Encoded bit rate
+Width; pixel;NY;Width
+Width/String;;YN;Width
+Width_Offset; pixel;NY;Width Offset
+Width_Offset/String;;NN;Width Offset
+Width_Original; pixel;NY;Original width
+Width_Original/String;;YN;Original width
+Width_CleanAperture; pixel;NY;Clean aperture width
+Width_CleanAperture/String;;YN;Clean aperture width
+Height; pixel;NY;Height
+Height/String;;YN;Height
+Height_Offset; pixel;NY;Height Offset
+Height_Offset/String;;NN;Height Offset
+Height_Original; pixel;NY;Original height
+Height_Original/String;;YN;Original height
+Height_CleanAperture; pixel;NN;Clean aperture height
+Height_CleanAperture/String;;YN;Clean aperture height
+Stored_Width;;NY;Stored Width
+Stored_Height;;NY;Stored Height
+Sampled_Width;;NY;Sampled Width
+Sampled_Height;;NY;Sampled Height
+PixelAspectRatio;;NY;Pixel aspect ratio
+PixelAspectRatio/String;;NN;Pixel aspect ratio
+PixelAspectRatio_Original;;NY;Original pixel aspect ratio
+PixelAspectRatio_Original/String;;NN;Original pixel aspect ratio
+PixelAspectRatio_CleanAperture;;NN;Clean aperture pixel aspect ratio
+PixelAspectRatio_CleanAperture/String;;NN;Clean aperture pixel aspect ratio
+DisplayAspectRatio;;NY;Display aspect ratio
+DisplayAspectRatio/String;;YN;Display aspect ratio
+DisplayAspectRatio_Original;;NY;Original display aspect ratio
+DisplayAspectRatio_Original/String;;YN;Original display aspect ratio
+DisplayAspectRatio_CleanAperture;;NN;Clean aperture display aspect ratio
+DisplayAspectRatio_CleanAperture/String;;YN;Clean aperture display aspect ratio
+ActiveFormatDescription;;NY;Active Format Description
+ActiveFormatDescription/String;;YN;Active Format Description
+ActiveFormatDescription_MuxingMode;;NN;Active Format Description, Muxing mode
+Active_Width; pixel;NY;Active width
+Active_Width/String;;YN;Active width
+Active_Height; pixel;NY;Active height
+Active_Height/String;;YN;Active height
+Active_DisplayAspectRatio;;NY;Active display aspect ratio
+Active_DisplayAspectRatio/String;;YN;Active display aspect ratio
+Rotation;;NY;Rotation
+Rotation/String;;YN;Rotation
+Mirror;;YY;Mirror
+FrameRate_Mode;;NY;Frame rate mode
+FrameRate_Mode/String;;YN;Frame rate mode
+FrameRate_Mode_Original;;NY;FrameRate Mode Original
+FrameRate_Mode_Original/String;;YN;FrameRate Mode Original
+FrameRate; fps;NY;Frame rate
+FrameRate/String;;YN;Frame rate
+FrameRate_Num;;NY;FrameRate Num
+FrameRate_Den;;NY;FrameRate Den
+FrameRate_Minimum; fps;NY;Minimum frame rate
+FrameRate_Minimum/String;;YN;Minimum frame rate
+FrameRate_Nominal; fps;NY;Nominal frame rate
+FrameRate_Nominal/String;;YN;Nominal frame rate
+FrameRate_Maximum; fps;NY;Maximum frame rate
+FrameRate_Maximum/String;;YN;Maximum frame rate
+FrameRate_Original; fps;NY;Original frame rate
+FrameRate_Original/String;;YN;Original frame rate
+FrameRate_Original_Num;;NN;FrameRate Original Num
+FrameRate_Original_Den;;NN;FrameRate Original Den
+FrameRate_Real; fps;NY;Real frame rate
+FrameRate_Real/String;;YN;Real frame rate
+FrameCount;;NY;Frame count
+Source_FrameCount;;NN;Source frame count
+Standard;;YY;Standard
+Resolution; bit;NN;Resolution
+Resolution/String;;NN;Resolution
+Colorimetry;;NN;Colorimetry
+ColorSpace;;YY;Color space
+ChromaSubsampling;;NY;Chroma subsampling
+ChromaSubsampling/String;;YN;Chroma subsampling
+ChromaSubsampling_Position;;NY;ChromaSubsampling Position
+BitDepth; bit;NY;Bit depth
+BitDepth/String;;YN;Bit depth
+ScanType;;NY;Scan type
+ScanType/String;;YN;Scan type
+ScanType_Original;;NY;Original scan type
+ScanType_Original/String;;YN;Original scan type
+ScanType_StoreMethod;;NN;Scan type, store method
+ScanType_StoreMethod_FieldsPerBlock;;NN;ScanType StoreMethod FieldsPerBlock
+ScanType_StoreMethod/String;;YN;Scan type, store method
+ScanOrder;;NY;Scan order
+ScanOrder/String;;YN;Scan order
+ScanOrder_Stored;;NY;Stored scan order
+ScanOrder_Stored/String;;YN;Stored scan order
+ScanOrder_StoredDisplayedInverted;;NN;Scan order, stored/displayed order inverted
+ScanOrder_Original;;NY;Original scan order
+ScanOrder_Original/String;;YN;Original scan order
+Interlacement;;NN;Interlacement
+Interlacement/String;;NN;Interlacement
+Compression_Mode;;NY;Compression mode
+Compression_Mode/String;;YN;Compression mode
+Compression_Ratio;;YY;Compression ratio
+Bits-(Pixel*Frame);;YN;Bits/(Pixel*Frame)
+Delay; ms;NY;Delay
+Delay/String;;NN;Delay
+Delay/String1;;NN;Delay
+Delay/String2;;NN;Delay
+Delay/String3;;NN;Delay
+Delay/String4;;NN;Delay
+Delay/String5;;NN;Delay
+Delay_Settings;;NY;Delay Settings
+Delay_DropFrame;;NY;Delay DropFrame
+Delay_Source;;NY;Delay, origin
+Delay_Source/String;;NN;Delay, origin
+Delay_Original; ms;NY;Delay Original
+Delay_Original/String;;NN;Delay Original
+Delay_Original/String1;;NN;Delay Original
+Delay_Original/String2;;NN;Delay Original
+Delay_Original/String3;;NN;Delay Original
+Delay_Original/String4;;NN;Delay Original
+Delay_Original/String5;;NN;Delay Original
+Delay_Original_Settings;;NN;Delay Original Settings
+Delay_Original_DropFrame;;NY;Delay Original DropFrame
+Delay_Original_Source;;NY;Delay Original Source
+TimeStamp_FirstFrame; ms;NY;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String;;YN;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String1;;NN;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String2;;NN;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String3;;NN;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String4;;NN;TimeStamp FirstFrame
+TimeStamp_FirstFrame/String5;;NN;TimeStamp FirstFrame
+TimeCode_FirstFrame;;YY;Time code of first frame
+TimeCode_LastFrame;;YY;Time code of last frame
+TimeCode_DropFrame;;NN;TimeCode DropFrame
+TimeCode_Settings;;YY;Time code settings
+TimeCode_Source;;YY;Time code source
+Gop_OpenClosed; ;NY;GOP, Open/Closed
+Gop_OpenClosed/String;;YN;GOP, Open/Closed
+Gop_OpenClosed_FirstFrame; ;NY;GOP, Open/Closed of first frame
+Gop_OpenClosed_FirstFrame/String;;YN;GOP, Open/Closed of first frame
+StreamSize; byte;NY;Stream size
+StreamSize/String;;YN;Stream size
+StreamSize/String1;;NN;Stream size
+StreamSize/String2;;NN;Stream size
+StreamSize/String3;;NN;Stream size
+StreamSize/String4;;NN;Stream size
+StreamSize/String5;;NN;Stream size
+StreamSize_Proportion;;NN;Proportion of this stream
+StreamSize_Demuxed; byte;NN;Stream size when demuxed
+StreamSize_Demuxed/String;;NN;Stream size when demuxed
+StreamSize_Demuxed/String1;;NN;Stream size when demuxed
+StreamSize_Demuxed/String2;;NN;Stream size when demuxed
+StreamSize_Demuxed/String3;;NN;Stream size when demuxed
+StreamSize_Demuxed/String4;;NN;Stream size when demuxed
+StreamSize_Demuxed/String5;;NN;Stream size when demuxed
+Source_StreamSize; byte;NY;Source stream size
+Source_StreamSize/String;;YN;Source stream size
+Source_StreamSize/String1;;NN;Source stream size
+Source_StreamSize/String2;;NN;Source stream size
+Source_StreamSize/String3;;NN;Source stream size
+Source_StreamSize/String4;;NN;Source stream size
+Source_StreamSize/String5;;NN;Source stream size
+Source_StreamSize_Proportion;;NN;Source StreamSize Proportion
+StreamSize_Encoded; byte;NY;Encoded stream size
+StreamSize_Encoded/String;;NN;Encoded stream size
+StreamSize_Encoded/String1;;NN;Encoded stream size
+StreamSize_Encoded/String2;;NN;Encoded stream size
+StreamSize_Encoded/String3;;NN;Encoded stream size
+StreamSize_Encoded/String4;;NN;Encoded stream size
+StreamSize_Encoded/String5;;NN;Encoded stream size
+StreamSize_Encoded_Proportion;;NN;StreamSize Encoded Proportion
+Source_StreamSize_Encoded; byte;NY;Source encoded stream size
+Source_StreamSize_Encoded/String;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String1;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String2;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String3;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String4;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String5;;NN;Source encoded stream size
+Source_StreamSize_Encoded_Proportion;;NN;Source StreamSize Encoded Proportion
+Alignment;;NY;Alignment
+Alignment/String;;YN;Alignment
+Title;;YY;Title
+Encoded_Application;;NY;Writing application
+Encoded_Application/String;;YN;Writing application
+Encoded_Application_CompanyName;;NY;Encoded Application CompanyName
+Encoded_Application_Name;;NY;Encoded Application Name
+Encoded_Application_Version;;NY;Encoded Application Version
+Encoded_Application_Url;;NY;Encoded Application Url
+Encoded_Library;;NY;Writing library
+Encoded_Library/String;;YN;Writing library
+Encoded_Library_CompanyName;;NY;Encoded Library CompanyName
+Encoded_Library_Name;;NY;Encoded Library Name
+Encoded_Library_Version;;NY;Encoded Library Version
+Encoded_Library_Date;;NY;Encoded Library Date
+Encoded_Library_Settings;;YY;Encoding settings
+Encoded_OperatingSystem;;NY;Writing operating system
+Language;;NY;Language
+Language/String;;YN;Language
+Language/String1;;NN;Language
+Language/String2;;NN;Language
+Language/String3;;NN;Language
+Language/String4;;NN;Language
+Language_More;;YY;Language, more info
+ServiceKind;;NY;Service kind
+ServiceKind/String;;YN;Service kind
+Disabled;Yes;NY;Disabled
+Disabled/String;;YN;Disabled
+Default;Yes;NY;Default
+Default/String;;YN;Default
+Forced;Yes;NY;Forced
+Forced/String;;YN;Forced
+AlternateGroup;Yes;NY;Alternate group
+AlternateGroup/String;;YN;Alternate group
+Encoded_Date;;YY;Encoded date
+Tagged_Date;;YY;Tagged date
+Encryption;;YY;Encryption
+BufferSize;;NY;Buffer size
+colour_description_present;;NY;colour description present
+colour_description_present_Source;;NY;colour description present Source
+colour_description_present_Original;;NY;colour description present Original
+colour_description_present_Original_Source;;NY;colour description present Original Source
+colour_range;;YY;Color range
+colour_range_Source;;NY;colour range Source
+colour_range_Original;;YY;colour range Original
+colour_range_Original_Source;;NY;colour range Original Source
+colour_primaries;;YY;Color primaries
+colour_primaries_Source;;NY;colour primaries Source
+colour_primaries_Original;;YY;colour primaries Original
+colour_primaries_Original_Source;;NY;colour primaries Original Source
+transfer_characteristics;;YY;Transfer characteristics
+transfer_characteristics_Source;;NY;transfer characteristics Source
+transfer_characteristics_Original;;YY;transfer characteristics Original
+transfer_characteristics_Original_Source;;NY;transfer characteristics Original Source
+matrix_coefficients;;YY;Matrix coefficients
+matrix_coefficients_Source;;NY;matrix coefficients Source
+matrix_coefficients_Original;;YY;matrix coefficients Original
+matrix_coefficients_Original_Source;;NY;matrix coefficients Original Source
+MasteringDisplay_ColorPrimaries;;YY;Mastering display color primaries
+MasteringDisplay_ColorPrimaries_Source;;NY;MasteringDisplay ColorPrimaries Source
+MasteringDisplay_ColorPrimaries_Original;;YY;MasteringDisplay ColorPrimaries Original
+MasteringDisplay_ColorPrimaries_Original_Source;;NY;MasteringDisplay ColorPrimaries Original Source
+MasteringDisplay_Luminance;;YY;Mastering display luminance
+MasteringDisplay_Luminance_Source;;NY;MasteringDisplay Luminance Source
+MasteringDisplay_Luminance_Min;;NY;MasteringDisplay Luminance Min
+MasteringDisplay_Luminance_Max;;NY;MasteringDisplay Luminance Max
+MasteringDisplay_Luminance_Original;;YY;MasteringDisplay Luminance Original
+MasteringDisplay_Luminance_Original_Source;;NY;MasteringDisplay Luminance Original Source
+MasteringDisplay_Luminance_Original_Min;;NY;MasteringDisplay Luminance Original Min
+MasteringDisplay_Luminance_Original_Max;;NY;MasteringDisplay Luminance Original Max
+MaxCLL; cd/m2;NY;Maximum Content Light Level
+MaxCLL/String;;YN;Maximum Content Light Level
+MaxCLL_Source;;NY;MaxCLL Source
+MaxCLL_Original; cd/m2;NY;MaxCLL Original
+MaxCLL_Original/String;;YN;MaxCLL Original
+MaxCLL_Original_Source;;NY;MaxCLL Original Source
+MaxFALL; cd/m2;NY;Maximum Frame-Average Light Level
+MaxFALL/String;;YN;Maximum Frame-Average Light Level
+MaxFALL_Source;;NY;MaxFALL Source
+MaxFALL_Original; cd/m2;NY;MaxFALL Original
+MaxFALL_Original/String;;YN;MaxFALL Original
+MaxFALL_Original_Source;;NY;MaxFALL Original Source

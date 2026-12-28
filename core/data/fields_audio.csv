@@ -1,0 +1,285 @@
+Count;;NN;Count
+Status;;NN;Status
+StreamCount;;NN;Count of stream of this kind
+StreamKind;;NN;Kind of stream
+StreamKind/String;;NN;Kind of stream
+StreamKindID;;NN;Stream identifier
+StreamKindPos;;NN;Stream identifier
+StreamOrder;;NY;StreamOrder
+FirstPacketOrder;;NY;FirstPacketOrder
+Inform;;NN;Inform
+ID;;NY;ID
+ID/String;;YN;ID
+OriginalSourceMedium_ID;;NY;ID in the original source medium
+OriginalSourceMedium_ID/String;;YN;ID in the original source medium
+UniqueID;;NY;Unique ID
+UniqueID/String;;YN;Unique ID
+MenuID;;NY;Menu ID
+MenuID/String;;YN;Menu ID
+Format;;NY;Format
+Format/String;;YN;Format
+Format/Info;;YN;Format/Info
+Format/Url;;NN;Format/Url
+Format_Commercial;;NN;Commercial name
+Format_Commercial_IfAny;;YY;Commercial name
+Format_Version;;YY;Format version
+Format_Profile;;YY;Format profile
+Format_Level;;YY;Format level
+Format_Compression;;YY;Compression
+Format_Settings;;YN;Format settings
+Format_Settings_SBR;Yes;NY;Format settings, SBR
+Format_Settings_SBR/String;;NN;Format settings, SBR
+Format_Settings_PS;Yes;NY;Format settings, PS
+Format_Settings_PS/String;;NN;Format settings, PS
+Format_Settings_Mode;;NY;Mode
+Format_Settings_ModeExtension;;NY;Mode extension
+Format_Settings_Emphasis;;NY;Emphasis
+Format_Settings_Floor;;YY;Format settings, Floor
+Format_Settings_Firm;;NY;Format settings, Firm
+Format_Settings_Endianness;;NY;Format settings, Endianness
+Format_Settings_Sign;;NY;Format settings, Sign
+Format_Settings_Law;;YY;Format settings, Law
+Format_Settings_ITU;;NY;Format settings, ITU
+Format_Settings_Wrapping;;YY;Format settings, wrapping mode
+Format_AdditionalFeatures;;NY;Format AdditionalFeatures
+Matrix_Format;;YY;Matrix encoding, format
+InternetMediaType;;NN;Internet media type
+MuxingMode;;YY;Muxing mode
+MuxingMode_MoreInfo;;YN;Muxing mode, more info
+CodecID;;YY;Codec ID
+CodecID/String;;YN;Codec ID
+CodecID/Info;;YN;Codec ID/Info
+CodecID/Hint;;YN;Codec ID/Hint
+CodecID/Url;;NN;Codec ID/Url
+CodecID_Description;;YN;Description of the codec
+Codec;;NN;Codec
+Codec/String;;NN;Codec
+Codec/Family;;NN;Codec/Family
+Codec/Info;;NN;Codec/Info
+Codec/Url;;NN;Codec/Url
+Codec/CC;;NN;Codec/CC
+Codec_Description;;NN;Codec description
+Codec_Profile;;NN;Codec profile
+Codec_Settings;;NN;Codec settings
+Codec_Settings_Automatic;;NN;Codec Settings Automatic
+Codec_Settings_Floor;;NN;Codec settings, Floor
+Codec_Settings_Firm;;NN;Codec settings, Firm
+Codec_Settings_Endianness;;NN;Codec settings, Endianness
+Codec_Settings_Sign;;NN;Codec settings, Sign
+Codec_Settings_Law;;NN;Codec settings, Law
+Codec_Settings_ITU;;NN;Codec settings, ITU
+Duration; ms;NY;Duration
+Duration/String;;YN;Duration
+Duration/String1;;NN;Duration
+Duration/String2;;NN;Duration
+Duration/String3;;NN;Duration
+Duration/String4;;NN;Duration
+Duration/String5;;NN;Duration
+Duration_FirstFrame; ms;NY;Duration FirstFrame
+Duration_FirstFrame/String;;YN;Duration FirstFrame
+Duration_FirstFrame/String1;;NN;Duration FirstFrame
+Duration_FirstFrame/String2;;NN;Duration FirstFrame
+Duration_FirstFrame/String3;;NN;Duration FirstFrame
+Duration_FirstFrame/String4;;NN;Duration FirstFrame
+Duration_FirstFrame/String5;;NN;Duration FirstFrame
+Duration_LastFrame; ms;NY;Duration LastFrame
+Duration_LastFrame/String;;YN;Duration LastFrame
+Duration_LastFrame/String1;;NN;Duration LastFrame
+Duration_LastFrame/String2;;NN;Duration LastFrame
+Duration_LastFrame/String3;;NN;Duration LastFrame
+Duration_LastFrame/String4;;NN;Duration LastFrame
+Duration_LastFrame/String5;;NN;Duration LastFrame
+Source_Duration; ms;NY;Source duration
+Source_Duration/String;;YN;Source duration
+Source_Duration/String1;;NN;Source duration
+Source_Duration/String2;;NN;Source duration
+Source_Duration/String3;;NN;Source duration
+Source_Duration/String4;;NN;Source duration
+Source_Duration/String5;;NN;Source duration
+Source_Duration_FirstFrame; ms;NY;Source Duration FirstFrame
+Source_Duration_FirstFrame/String;;YN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String1;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String2;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String3;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String4;;NN;Source Duration FirstFrame
+Source_Duration_FirstFrame/String5;;NN;Source Duration FirstFrame
+Source_Duration_LastFrame; ms;NY;Source Duration LastFrame
+Source_Duration_LastFrame/String;;YN;Source Duration LastFrame
+Source_Duration_LastFrame/String1;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String2;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String3;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String4;;NN;Source Duration LastFrame
+Source_Duration_LastFrame/String5;;NN;Source Duration LastFrame
+BitRate_Mode;;NY;Bit rate mode
+BitRate_Mode/String;;YN;Bit rate mode
+BitRate; bps;NY;Bit rate
+BitRate/String;;YN;Bit rate
+BitRate_Minimum; bps;NY;Minimum bit rate
+BitRate_Minimum/String;;YN;Minimum bit rate
+BitRate_Nominal; bps;NY;Nominal bit rate
+BitRate_Nominal/String;;YN;Nominal bit rate
+BitRate_Maximum; bps;NY;Maximum bit rate
+BitRate_Maximum/String;;YN;Maximum bit rate
+BitRate_Encoded; bps;NY;Encoded bit rate
+BitRate_Encoded/String;;NN;Encoded bit rate
+Channel(s); channel;NY;Channel(s)
+Channel(s)/String;;YN;Channel(s)
+Channel(s)_Original; channel;NY;Channel(s) Original
+Channel(s)_Original/String;;YN;Channel(s) Original
+Matrix_Channel(s); channel;NY;Matrix encoding, Channel(s)
+Matrix_Channel(s)/String;;YN;Matrix encoding, Channel(s)
+ChannelPositions;;NY;Channel positions
+ChannelPositions_Original;;NY;ChannelPositions Original
+ChannelPositions/String2;;NN;Channel positions
+ChannelPositions_Original/String2;;NN;ChannelPositions Original
+Matrix_ChannelPositions;;YY;Matrix encoding, channel positions
+Matrix_ChannelPositions/String2;;NN;Matrix encoding, channel positions
+ChannelLayout;;YY;Channel layout
+ChannelLayout_Original;;YY;ChannelLayout Original
+ChannelLayoutID;;NN;ChannelLayoutID
+SamplesPerFrame;;NY;Samples per frame
+SamplingRate; Hz;NY;Sampling rate
+SamplingRate/String;;YN;Sampling rate
+SamplingCount;;NY;Samples count
+Source_SamplingCount;;NY;Source sample count
+FrameRate; fps;NY;Frame rate
+FrameRate/String;;YN;Frame rate
+FrameRate_Num;;NY;FrameRate Num
+FrameRate_Den;;NY;FrameRate Den
+FrameCount;;NY;Frame count
+Source_FrameCount;;NN;Source frame count
+Resolution; bit;NN;Resolution
+Resolution/String;;NN;Resolution
+BitDepth; bit;NY;Bit depth
+BitDepth/String;;YN;Bit depth
+BitDepth_Detected; bit;NY;Detected bit depth
+BitDepth_Detected/String;;YN;Detected bit depth
+BitDepth_Stored; bit;NY;Stored bit depth
+BitDepth_Stored/String;;YN;Stored bit depth
+Compression_Mode;;NY;Compression mode
+Compression_Mode/String;;YN;Compression mode
+Compression_Ratio;;YN;Compression ratio
+Delay; ms;NY;Delay
+Delay/String;;NN;Delay
+Delay/String1;;NN;Delay
+Delay/String2;;NN;Delay
+Delay/String3;;NN;Delay
+Delay/String4;;NN;Delay
+Delay/String5;;NN;Delay
+Delay_Settings;;NY;Delay Settings
+Delay_DropFrame;;NY;Delay DropFrame
+Delay_Source;;NY;Delay, origin
+Delay_Source/String;;NN;Delay, origin
+Delay_Original; ms;NY;Delay Original
+Delay_Original/String;;NN;Delay Original
+Delay_Original/String1;;NN;Delay Original
+Delay_Original/String2;;NN;Delay Original
+Delay_Original/String3;;NN;Delay Original
+Delay_Original/String4;;NN;Delay Original
+Delay_Original/String5;;NN;Delay Original
+Delay_Original_Settings;;NN;Delay Original Settings
+Delay_Original_DropFrame;;NY;Delay Original DropFrame
+Delay_Original_Source;;NY;Delay Original Source
+Video_Delay; ms;NY;Delay relative to video
+Video_Delay/String;;YN;Delay relative to video
+Video_Delay/String1;;NN;Delay relative to video
+Video_Delay/String2;;NN;Delay relative to video
+Video_Delay/String3;;NN;Delay relative to video
+Video_Delay/String4;;NN;Delay relative to video
+Video_Delay/String5;;NN;Delay relative to video
+Video0_Delay; ms;NN;Video0 delay
+Video0_Delay/String;;NN;Video0 delay
+Video0_Delay/String1;;NN;Video0 delay
+Video0_Delay/String2;;NN;Video0 delay
+Video0_Delay/String3;;NN;Video0 delay
+Video0_Delay/String4;;NN;Video0 delay
+Video0_Delay/String5;;NN;Video0 delay
+TimeCode_FirstFrame;;YY;Time code of first frame
+TimeCode_LastFrame;;YY;Time code of last frame
+TimeCode_DropFrame;;NN;TimeCode DropFrame
+TimeCode_Settings;;YY;Time code settings
+TimeCode_Source;;YY;Time code source
+ReplayGain_Gain; dB;NY;Replay gain
+ReplayGain_Gain/String;;YN;Replay gain
+ReplayGain_Peak;;YY;Replay gain peak
+StreamSize; byte;NY;Stream size
+StreamSize/String;;YN;Stream size
+StreamSize/String1;;NN;Stream size
+StreamSize/String2;;NN;Stream size
+StreamSize/String3;;NN;Stream size
+StreamSize/String4;;NN;Stream size
+StreamSize/String5;;NN;Stream size
+StreamSize_Proportion;;NN;Proportion of this stream
+StreamSize_Demuxed; byte;NN;Stream size when demuxed
+StreamSize_Demuxed/String;;NN;Stream size when demuxed
+StreamSize_Demuxed/String1;;NN;Stream size when demuxed
+StreamSize_Demuxed/String2;;NN;Stream size when demuxed
+StreamSize_Demuxed/String3;;NN;Stream size when demuxed
+StreamSize_Demuxed/String4;;NN;Stream size when demuxed
+StreamSize_Demuxed/String5;;NN;Stream size when demuxed
+Source_StreamSize; byte;NY;Source stream size
+Source_StreamSize/String;;YN;Source stream size
+Source_StreamSize/String1;;NN;Source stream size
+Source_StreamSize/String2;;NN;Source stream size
+Source_StreamSize/String3;;NN;Source stream size
+Source_StreamSize/String4;;NN;Source stream size
+Source_StreamSize/String5;;NN;Source stream size
+Source_StreamSize_Proportion;;NN;Source StreamSize Proportion
+StreamSize_Encoded; byte;NY;Encoded stream size
+StreamSize_Encoded/String;;NN;Encoded stream size
+StreamSize_Encoded/String1;;NN;Encoded stream size
+StreamSize_Encoded/String2;;NN;Encoded stream size
+StreamSize_Encoded/String3;;NN;Encoded stream size
+StreamSize_Encoded/String4;;NN;Encoded stream size
+StreamSize_Encoded/String5;;NN;Encoded stream size
+StreamSize_Encoded_Proportion;;NN;StreamSize Encoded Proportion
+Source_StreamSize_Encoded; byte;NY;Source encoded stream size
+Source_StreamSize_Encoded/String;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String1;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String2;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String3;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String4;;NN;Source encoded stream size
+Source_StreamSize_Encoded/String5;;NN;Source encoded stream size
+Source_StreamSize_Encoded_Proportion;;NN;Source StreamSize Encoded Proportion
+Alignment;;NY;Alignment
+Alignment/String;;YN;Alignment
+Interleave_VideoFrames;;NY;Interleave, duration
+Interleave_Duration; ms;NY;Interleave, duration
+Interleave_Duration/String;;YN;Interleave, duration
+Interleave_Preload; ms;NY;Interleave, preload duration
+Interleave_Preload/String;;YN;Interleave, preload duration
+Title;;YY;Title
+Encoded_Application;;NY;Writing application
+Encoded_Application/String;;YN;Writing application
+Encoded_Application_CompanyName;;NY;Encoded Application CompanyName
+Encoded_Application_Name;;NY;Encoded Application Name
+Encoded_Application_Version;;NY;Encoded Application Version
+Encoded_Application_Url;;NY;Encoded Application Url
+Encoded_Library;;NY;Writing library
+Encoded_Library/String;;YN;Writing library
+Encoded_Library_CompanyName;;NY;Encoded Library CompanyName
+Encoded_Library_Name;;NY;Encoded Library Name
+Encoded_Library_Version;;NY;Encoded Library Version
+Encoded_Library_Date;;NY;Encoded Library Date
+Encoded_Library_Settings;;YY;Encoding settings
+Encoded_OperatingSystem;;NY;Writing operating system
+Language;;NY;Language
+Language/String;;YN;Language
+Language/String1;;NN;Language
+Language/String2;;NN;Language
+Language/String3;;NN;Language
+Language/String4;;NN;Language
+Language_More;;YY;Language, more info
+ServiceKind;;NY;Service kind
+ServiceKind/String;;YN;Service kind
+Disabled;Yes;NY;Disabled
+Disabled/String;;YN;Disabled
+Default;Yes;NY;Default
+Default/String;;YN;Default
+Forced;Yes;NY;Forced
+Forced/String;;YN;Forced
+AlternateGroup;Yes;NY;Alternate group
+AlternateGroup/String;;YN;Alternate group
+Encoded_Date;;YY;Encoded date
+Tagged_Date;;YY;Tagged date
+Encryption;;YY;Encryption

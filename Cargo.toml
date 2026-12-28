@@ -1,0 +1,37 @@
+[workspace]
+members = ["core", "cli", "gui"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+# What eframe 0.38 needs.
+rust-version = "1.95"
+# BSD-2-Clause is for the parts from MediaInfo, see LICENSE-MediaInfo.
+license = "MIT AND BSD-2-Clause"
+repository = "https://github.com/johnykvsky/mediarust"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Tests are exempt, see clippy.toml.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+dbg_macro = "warn"
+allow_attributes_without_reason = "warn"
+
+# Dependencies draw and decode; unoptimised they make debug builds sluggish.
+[profile.dev.package."*"]
+opt-level = 2
+
+# The test with damaged files is slow without. Overflow checks stay on.
+[profile.dev.package.mediarust-core]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
