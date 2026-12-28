@@ -27,7 +27,21 @@ Rust, for Linux. It needs neither MediaInfo nor FFmpeg.
 | Pictures | JPEG, PNG, GIF, WebP, HEIC, AVIF, with the camera data (EXIF) |
 | Tags | ID3v1, ID3v2, APE tags, Vorbis comments, MP4, Matroska and Windows Media tags, covers, chapters |
 
-## Install
+## Download
+
+[Releases](https://github.com/johnykvsky/mediarust/releases) have a build of both programs for
+x86-64, made on Ubuntu 24.04: it needs glibc 2.39 or newer, and OpenGL for the window. To install
+it for the current user, with `~/.local/bin` in your `PATH`:
+
+```sh
+tar -xzf mediarust-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+update-desktop-database ~/.local/share/applications
+```
+
+Unlike `make install` below, this does not protect your default programs: MediaRust can become
+the default for file types for which you never chose one.
+
+## Build and install
 
 ```sh
 make build
