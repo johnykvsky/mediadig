@@ -1,7 +1,7 @@
 [Nemo Action]
 Name=Media information
 Name[pl]=Informacje o multimediach
-Comment=Show technical details and tags with MediaRust
+Comment=Show technical details and tags with mediarust
 Exec=mediarust-gui %F
 Icon-Name=mediarust
 Selection=notnone

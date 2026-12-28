@@ -1,6 +1,6 @@
 <img src="gui/data/mediarust.svg" alt="" width="96">
 
-# MediaRust
+# mediarust
 
 Shows technical details and tags of media files: a command line program and a window.
 A rewrite of the most used parts of [MediaInfo](https://github.com/MediaArea/MediaInfo) in
@@ -38,7 +38,7 @@ tar -xzf mediarust-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 update-desktop-database ~/.local/share/applications
 ```
 
-Unlike `make install` below, this does not protect your default programs: MediaRust can become
+Unlike `make install` below, this does not protect your default programs: mediarust can become
 the default for file types for which you never chose one.
 
 ## Build and install
@@ -48,10 +48,10 @@ make build
 make install     # for you, in ~/.local
 ```
 
-`make install` adds MediaRust to the application menu, to "Open with", and to the right-click
+`make install` adds mediarust to the application menu, to "Open with", and to the right-click
 menu ("Media information") of Nemo (Cinnamon) and Dolphin (KDE). Other file managers have it
 in "Open with". Files keep opening with the programs they opened with before; to make sure of
-that, the installer may write these programs into `~/.config/mimeapps.list`. MediaRust becomes
+that, the installer may write these programs into `~/.config/mimeapps.list`. mediarust becomes
 the default only for file types that no program opened.
 
 `make uninstall` removes everything again. For all users:
@@ -78,7 +78,7 @@ adds the raw values. "Export" writes all files in the list as text or JSON.
 | Ctrl+Shift+C | Copy the report as text |
 | Up, Down | Previous or next file |
 | Delete | Remove the file from the list, not from the disk |
-| F1 | About MediaRust: version and keys |
+| F1 | About mediarust: version and keys |
 
 ## The command line
 
@@ -101,7 +101,7 @@ could not be read.
 
 Compared with MediaInfo 26.10, both writing JSON:
 
-| File | MediaRust | MediaInfo | |
+| File | mediarust | MediaInfo | |
 |---|---:|---:|---:|
 | Small MP4 | 2.2 ms | 16.2 ms | 7.3× faster |
 | Small JPEG | 1.3 ms | 9.3 ms | 7.1× faster |

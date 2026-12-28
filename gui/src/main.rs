@@ -27,7 +27,7 @@ fn main() -> eframe::Result {
     }
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_title("MediaRust")
+            .with_title("mediarust")
             .with_app_id(APP_ID)
             // An empty one keeps egui's own away.
             .with_icon(eframe::icon_data::from_png_bytes(ICON).unwrap_or_default())

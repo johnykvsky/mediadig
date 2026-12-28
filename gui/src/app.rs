@@ -23,7 +23,7 @@ const FIND: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::F)
 const COPY: KeyboardShortcut =
     KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::C);
 
-const NAME: &str = concat!("MediaRust ", env!("CARGO_PKG_VERSION"));
+const NAME: &str = concat!("mediarust ", env!("CARGO_PKG_VERSION"));
 
 /// What background jobs send.
 enum News {
@@ -191,7 +191,7 @@ impl App {
             }
         });
         if crashed {
-            self.problem = Some("Something went wrong inside MediaRust.".to_owned());
+            self.problem = Some("Something went wrong inside mediarust.".to_owned());
         }
         for message in news {
             match message {
@@ -374,7 +374,7 @@ impl App {
                 .hint_text(format!("{} Search", icon::MAGNIFYING_GLASS))
                 .desired_width(160.0);
             ui.add_enabled(enabled, edit).accessible_name("Search");
-            let hint = "About MediaRust, and its keys (F1)";
+            let hint = "About mediarust, and its keys (F1)";
             if tool(ui, true, icon::QUESTION, "About", hint).clicked() {
                 self.about = true;
             }
