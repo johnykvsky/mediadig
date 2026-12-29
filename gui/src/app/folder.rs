@@ -61,12 +61,12 @@ struct Scan {
 }
 
 impl Scan {
-    fn start(ctx: &Context, paths: Vec<PathBuf>) -> Self {
+    fn start(ctx: &Context, paths: Vec<PathBuf>, deep: bool) -> Self {
         let (sender, news) = channel();
         let cancelled = Arc::new(AtomicBool::new(false));
         let (ctx, stop) = (ctx.clone(), cancelled.clone());
         std::thread::spawn(move || {
-            jobs::scan(&paths, &stop, |event| {
+            jobs::scan(&paths, deep, &stop, |event| {
                 let _ = sender.send(match event {
                     jobs::Event::Found(count) => News::Found(count),
                     jobs::Event::Read(path, report) => {
@@ -95,6 +95,9 @@ impl Drop for Scan {
 pub(super) struct Folder {
     /// The path, or how many files it is.
     title: String,
+    pub(super) paths: Vec<PathBuf>,
+    /// Whether the folders inside are read as well. Not at first: it may be a whole disk.
+    deep: bool,
     /// In the order they were read. New ones come at the end, so numbers stay valid.
     pub(super) rows: Vec<Row>,
     /// Row numbers as shown.
@@ -106,7 +109,7 @@ pub(super) struct Folder {
     scan: Option<Scan>,
     /// How many files there are to read. `None` while they are being looked for.
     total: Option<usize>,
-    /// Files that are not media files.
+    /// Files that are neither video nor audio.
     others: usize,
     message: Option<String>,
 }
@@ -114,6 +117,8 @@ pub(super) struct Folder {
 /// What the user wants from the dialog.
 pub(super) enum Action {
     Pick,
+    /// With the folders inside, or without.
+    Deep(bool),
     /// The number of the row.
     Open(usize),
     Export(Export),
@@ -121,19 +126,21 @@ pub(super) enum Action {
 }
 
 impl Folder {
-    pub(super) fn new(ctx: &Context, paths: Vec<PathBuf>) -> Self {
+    pub(super) fn new(ctx: &Context, paths: Vec<PathBuf>, deep: bool) -> Self {
         let title = match paths.as_slice() {
             [path] => path.display().to_string(),
             _ => format!("{} files or folders", paths.len()),
         };
         Self {
             title,
+            paths: paths.clone(),
+            deep,
             rows: Vec::new(),
             order: Vec::new(),
             sort: (0, true),
             selected: None,
             scroll_to_selected: false,
-            scan: Some(Scan::start(ctx, paths)),
+            scan: Some(Scan::start(ctx, paths, deep)),
             total: None,
             others: 0,
             message: None,
@@ -327,7 +334,10 @@ impl Folder {
                 }
             } else {
                 ui.label(match self.rows.len() {
-                    0 => "No media files found.".to_owned(),
+                    0 if self.deep => "No video or audio files found.".to_owned(),
+                    0 => {
+                        "No video or audio files found. There may be some in subfolders.".to_owned()
+                    }
                     1 => "1 file".to_owned(),
                     count => format!("{count} files"),
                 });
@@ -390,15 +400,18 @@ impl Folder {
         let screen = ctx.content_rect().size();
         let modal = Modal::new(Id::unique("folder")).show(ctx, |ui| {
             ui.set_width((screen.x - 36.0).min(1100.0));
-            let pick = ui.horizontal(|ui| {
+            let top = ui.horizontal(|ui| {
                 let button = Button::new("Select folder…").min_size(vec2(120.0, 26.0));
                 let pick = ui.add_enabled(can_pick, button).clicked();
+                let mut deep = self.deep;
+                let changed = ui.checkbox(&mut deep, "Include subfolders").changed();
                 ui.add(Label::new(RichText::new(&self.title).strong()).truncate());
-                pick
+                let pick = pick.then_some(Action::Pick);
+                pick.or(changed.then_some(Action::Deep(deep)))
             });
             // What is above and below the table needs about 180.
             let action = self.contents(ui, (screen.y - 180.0).clamp(80.0, 640.0));
-            pick.inner.then_some(Action::Pick).or(action)
+            top.inner.or(action)
         });
         let close = modal.should_close();
         modal.inner.or(close.then_some(Action::Close))

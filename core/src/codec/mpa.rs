@@ -93,16 +93,45 @@ impl Header {
     }
 }
 
-/// The first of at least two frames in a row, or of one that ends the data.
+/// The frame at this place, if another one or the end of the data follows it.
+fn frame_at(bytes: &[u8], at: usize) -> Option<Header> {
+    let header = Header::parse(bytes.get(at..)?)?;
+    let next = at + header.len;
+    let follows = match bytes.get(next..next + 4) {
+        Some(next) => Header::parse(next).is_some_and(|next| next.same_stream(&header)),
+        None => next == bytes.len(),
+    };
+    follows.then_some(header)
+}
+
+/// The first of at least two frames in a row, or of one that ends the data. For data that is
+/// known to be MPEG audio; see `find_start` for the rest.
 pub fn first_frame(bytes: &[u8]) -> Option<(usize, Header)> {
-    (0..bytes.len().saturating_sub(3)).find_map(|at| {
+    (0..bytes.len().saturating_sub(3)).find_map(|at| Some((at, frame_at(bytes, at)?)))
+}
+
+/// Where the music starts in a file that may not be MPEG audio at all, at most `limit` bytes in.
+///
+/// Other data often has two headers at the right distance by chance, so after bytes that are not
+/// audio more frames must follow, or frames up to the end.
+pub fn find_start(bytes: &[u8], limit: usize) -> Option<(usize, Header)> {
+    const ENOUGH: usize = 10;
+    if let Some(header) = frame_at(bytes, 0) {
+        return Some((0, header));
+    }
+    (0..bytes.len().min(limit + 1)).find_map(|at| {
         let header = Header::parse(&bytes[at..])?;
-        let next = at + header.len;
-        let follows = match bytes.get(next..next + 4) {
-            Some(next) => Header::parse(next).is_some_and(|next| next.same_stream(&header)),
-            None => next == bytes.len(),
-        };
-        follows.then_some((at, header))
+        let mut next = at;
+        let mut frames = 0;
+        while frames < ENOUGH
+            && let Some(frame) = bytes.get(next..).and_then(Header::parse)
+            && frame.same_stream(&header)
+        {
+            next += frame.len;
+            frames += 1;
+        }
+        let whole = frames >= 2 && next == bytes.len();
+        (frames == ENOUGH || whole).then_some((at, header))
     })
 }
 

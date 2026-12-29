@@ -88,7 +88,28 @@ pub fn parse(source: &Source, report: &mut Report, start: u64) -> Option<()> {
     if let Some(format) = ["AC-3", "DTS", "AAC"].into_iter().find(|f| is(f)) {
         return audio(source, report, format, start);
     }
+    if foreign(&head) {
+        return None;
+    }
     mp3(source, report, start, &head)
+}
+
+/// Programs, archives and documents. MP3 is searched for behind other bytes, and large files
+/// of these kinds can have something like it inside.
+fn foreign(head: &[u8]) -> bool {
+    const STARTS: [&[u8]; 10] = [
+        b"MZ",
+        b"\x7FELF",
+        b"PK\x03\x04",
+        b"7z\xBC\xAF\x27\x1C",
+        b"Rar!\x1A\x07",
+        b"\x1F\x8B\x08",
+        b"\xFD7zXZ\0",
+        b"\x28\xB5\x2F\xFD",
+        b"BZh",
+        b"%PDF-",
+    ];
+    STARTS.iter().any(|start| head.starts_with(start))
 }
 
 fn audio(source: &Source, report: &mut Report, format: &str, start: u64) -> Option<()> {
@@ -163,11 +184,7 @@ fn true_hd(source: &Source, report: &mut Report, start: u64) -> Option<()> {
 }
 
 fn mp3(source: &Source, report: &mut Report, start: u64, head: &[u8]) -> Option<()> {
-    let (skipped, header) = mpa::first_frame(head)?;
-    // Random data has frames too, but hardly at its start.
-    if skipped > 64 * 1024 {
-        return None;
-    }
+    let (skipped, header) = mpa::find_start(head, 64 * 1024)?;
     let start = start + skipped as u64;
     let end = tags::at_end(source, report).max(start);
     let general = report.general_mut();

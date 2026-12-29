@@ -142,6 +142,8 @@ pub struct App {
     shown: Option<Shown>,
     problem: Option<String>,
     dialog: Option<Dialog>,
+    /// Whether something had the focus after the last frame.
+    focused: bool,
 }
 
 impl App {
@@ -164,6 +166,7 @@ impl App {
             shown: None,
             problem: None,
             dialog: None,
+            focused: false,
         };
         app.add(paths);
         app
@@ -221,6 +224,14 @@ impl App {
             self.open(path, Some(report));
             self.place = Some(row);
         }
+    }
+
+    fn read_folder(&mut self, paths: Vec<PathBuf>, deep: bool) {
+        self.place = None;
+        // First stop the old one: it reads the disk.
+        self.folder = None;
+        self.folder = Some(Folder::new(&self.ctx, paths, deep));
+        self.show(Dialog::Folder);
     }
 
     /// The files before and after the one on the screen, if it is from a folder.
@@ -311,11 +322,7 @@ impl App {
                     self.add(paths);
                 }
                 News::One(path) => self.open(path, None),
-                News::Many(paths) => {
-                    self.place = None;
-                    self.folder = Some(Folder::new(&self.ctx, paths));
-                    self.show(Dialog::Folder);
-                }
+                News::Many(paths) => self.read_folder(paths, false),
                 News::Problem(problem) => self.problem = Some(problem),
                 News::End => {}
             }
@@ -370,6 +377,9 @@ impl App {
         if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) {
             self.show(Dialog::About);
         }
+        if self.escape(ui) {
+            ui.ctx().send_viewport_cmd(ViewportCommand::Close);
+        }
         // The other keys belong to whatever has the focus.
         if ui.memory(|m| m.focused().is_some()) {
             return;
@@ -386,6 +396,25 @@ impl App {
                 break;
             }
         }
+    }
+
+    /// Whether Escape was pressed and has nothing smaller to close than the window.
+    fn escape(&self, ui: &Ui) -> bool {
+        // egui has taken the focus away already, so `focused` is from the frame before.
+        // A job can be an export that is not saved yet.
+        if self.focused || egui::Popup::is_any_open(ui.ctx()) || !self.jobs.is_empty() {
+            return false;
+        }
+        // Holding the key to close a dialog must not close the window as well.
+        ui.input(|i| {
+            i.events.iter().any(|event| {
+                matches!(
+                    event,
+                    egui::Event::Key { key: Key::Escape, pressed: true, repeat: false, modifiers, .. }
+                        if modifiers.is_none()
+                )
+            })
+        })
     }
 
     fn toolbar(&mut self, ui: &mut Ui) {
@@ -689,6 +718,7 @@ impl App {
                         (&ctx.format_shortcut(&COPY), "Copy the report as text"),
                         ("Arrow keys", "Previous or next file of the folder"),
                         ("F1", "Show this"),
+                        ("Escape", "Close the dialog, or mediarust"),
                     ] {
                         ui.strong(keys);
                         ui.label(what);
@@ -715,6 +745,10 @@ impl App {
         match folder.dialog(ctx, !self.picking) {
             None => {}
             Some(Action::Pick) => self.pick(true),
+            Some(Action::Deep(deep)) => {
+                let paths = folder.paths.clone();
+                self.read_folder(paths, deep);
+            }
             Some(Action::Open(row)) => self.open_from_folder(row),
             Some(Action::Export(format)) => {
                 let reports = folder.reports();
@@ -751,6 +785,7 @@ impl eframe::App for App {
             Some(Dialog::Folder) => self.show_folder(&ctx),
             None => {}
         }
+        self.focused = ctx.memory(|m| m.focused().is_some());
     }
 }
 

@@ -228,6 +228,9 @@ fn a_folder_opens_as_a_table() {
     fs::write(folder.path().join("notes.xyz"), "nothing").unwrap();
     let mut window = start(vec![folder.path().to_owned()]);
     assert!(in_table(&window));
+    assert_eq!(listed(&window), ["a.wav"], "not the folders inside");
+    click(&mut window, "Include subfolders");
+    wait_until(&mut window, "read", idle);
     assert_eq!(listed(&window), ["a.wav", "b.wav"]);
     assert!(window.query_by_label("b.wavdisc 2").is_some());
     assert!(window.query_by_label("1 other files not shown").is_some());
@@ -237,6 +240,57 @@ fn a_folder_opens_as_a_table() {
     press(&mut window, Key::Enter);
     assert!(!in_table(&window));
     assert_eq!(shown(&window).as_deref(), Some("a.wav"));
+}
+
+#[test]
+fn subfolders_are_only_read_when_asked_for() {
+    let folder = folder(&["one/a.wav", "two/b.wav"]);
+    let mut window = start(vec![folder.path().to_owned()]);
+    assert!(window.query_by_label_contains("in subfolders").is_some());
+    click(&mut window, "Include subfolders");
+    wait_until(&mut window, "read", idle);
+    assert_eq!(listed(&window), ["a.wav", "b.wav"]);
+    click(&mut window, "Include subfolders");
+    wait_until(&mut window, "read", idle);
+    assert!(listed(&window).is_empty());
+    // The next folder starts without them.
+    click(&mut window, "Include subfolders");
+    window
+        .state_mut()
+        .add(vec![folder.path().join("one"), folder.path().to_owned()]);
+    wait_until(&mut window, "read", |app| {
+        idle(app) && app.folder.as_ref().is_some_and(|f| f.paths.len() == 2)
+    });
+    assert_eq!(listed(&window), ["a.wav"]);
+}
+
+#[test]
+fn a_folder_shows_only_video_and_audio() {
+    let folder = folder(&["a.wav"]);
+    let picture = folder.path().join("cover.png");
+    fs::write(&picture, include_bytes!("../../data/mediarust.png")).unwrap();
+    let subtitles = "1\n00:00:01,000 --> 00:00:02,000\nHello\n";
+    fs::write(folder.path().join("film.srt"), subtitles).unwrap();
+    // One black pixel.
+    let gif = b"GIF89a\x01\0\x01\0\x80\0\0\0\0\0\0\0\0,\0\0\0\0\x01\0\x01\0\0\x02\x02D\x01\0;";
+    fs::write(folder.path().join("moving.gif"), gif).unwrap();
+    let window = start(vec![folder.path().to_owned()]);
+    assert_eq!(listed(&window), ["a.wav"]);
+    assert!(window.query_by_label("3 other files not shown").is_some());
+    // Named by the user, they are shown.
+    let window = start(vec![folder.path().join("a.wav"), picture.clone()]);
+    assert_eq!(listed(&window), ["a.wav", "cover.png"]);
+    let window = start(vec![picture]);
+    assert!(window.state().file.as_ref().unwrap().report().is_some());
+}
+
+#[test]
+fn looking_for_files_can_be_stopped() {
+    let folder = folder(&["a.wav", "one/b.wav"]);
+    let stopped = std::sync::atomic::AtomicBool::new(true);
+    jobs::scan(&[folder.path().to_owned()], true, &stopped, |event| {
+        assert!(matches!(event, jobs::Event::Found(0)));
+    });
 }
 
 #[test]
@@ -423,6 +477,69 @@ fn problems_are_closed_with_a_key() {
         window.key_press(key);
         window.run_steps(3);
         assert!(window.state().problem.is_none());
+    }
+}
+
+/// Presses Escape, and tells whether the window wants to close.
+fn escape_closes(window: &mut Window) -> bool {
+    // Not `key_press`: that draws two frames, and only the last one can be looked at.
+    window.key_down(Key::Escape);
+    let closes = wants_to_close(window);
+    window.key_up(Key::Escape);
+    window.run_steps(3);
+    closes
+}
+
+fn wants_to_close(window: &mut Window) -> bool {
+    let mut closes = false;
+    for _ in 0..4 {
+        window.step();
+        let mut viewports = window.output().viewport_output.values();
+        closes |= viewports.any(|v| v.commands.contains(&ViewportCommand::Close));
+    }
+    closes
+}
+
+#[test]
+fn escape_closes_the_window() {
+    let folder = tempfile::tempdir().unwrap();
+    assert!(escape_closes(&mut start(Vec::new())));
+    let mut window = start(vec![wav(folder.path(), "a.wav")]);
+    assert!(escape_closes(&mut window));
+}
+
+#[test]
+fn escape_closes_smaller_things_first() {
+    let folder = folder(&["a.wav"]);
+    let mut window = start(vec![folder.path().to_owned()]);
+    assert!(in_table(&window));
+    assert!(!escape_closes(&mut window), "the table");
+    assert!(!in_table(&window));
+
+    window.state_mut().open_from_folder(0);
+    wait_until(&mut window, "read", idle);
+    click(&mut window, "Export");
+    assert!(window.query_by_label("As JSON…").is_some());
+    assert!(!escape_closes(&mut window), "the menu");
+    assert!(window.query_by_label("As JSON…").is_none());
+
+    click(&mut window, "Tree");
+    window.key_press_modifiers(Modifiers::COMMAND, Key::F);
+    window.run_steps(3);
+    assert!(!escape_closes(&mut window), "the search");
+
+    assert!(escape_closes(&mut window));
+}
+
+#[test]
+fn holding_escape_closes_the_dialog_only() {
+    let mut window = start(Vec::new());
+    press(&mut window, Key::F1);
+    assert!(window.state().dialog.is_some());
+    for _ in 0..3 {
+        window.key_down(Key::Escape);
+        assert!(!wants_to_close(&mut window));
+        assert!(window.state().dialog.is_none());
     }
 }
 

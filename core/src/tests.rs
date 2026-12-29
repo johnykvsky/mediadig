@@ -413,6 +413,42 @@ fn mp3_files_with_both_tags() {
     assert_eq!(audio.get("Duration"), Some("5212"));
 }
 
+/// Frames of silence with 128 kb/s, without tags.
+fn frames(count: usize) -> Vec<u8> {
+    let mut frame = vec![0; 417];
+    frame[..4].copy_from_slice(&[0xFF, 0xFB, 0x90, 0x64]);
+    frame.repeat(count)
+}
+
+#[test]
+fn mp3_frames_by_chance_are_no_music() {
+    let format = |start: &[u8], count, end: &[u8]| {
+        let bytes = [start, &[0; 5000], &frames(count), end].concat();
+        let report = read_bytes("a", &bytes);
+        report.general().get("Format").map(str::to_owned)
+    };
+    let end = [0; 5000];
+    // As in an installer: two headers that fit, far from the start.
+    assert_eq!(format(b"", 2, &end), None);
+    // Programs and archives can even have many.
+    for start in [&b"MZ\x90\0"[..], b"\x7FELF", b"PK\x03\x04"] {
+        assert_eq!(format(start, 20, &end), None);
+    }
+}
+
+#[test]
+fn mp3_files_with_other_bytes_first() {
+    let junk = [0; 5000];
+    let music = |bytes: &[u8]| read_bytes("a.mp3", bytes).count(Kind::Audio) == 1;
+    assert!(music(&[&junk[..], &frames(20), &junk].concat()));
+    // A short one, up to the end of the file.
+    assert!(music(&[&junk[..], &frames(3)].concat()));
+    // A chance pair does not hide the music after it.
+    assert!(music(&[&junk[..], &frames(2), &junk, &frames(20)].concat()));
+    // Without other bytes two frames are enough.
+    assert!(music(&[&frames(2)[..], &junk].concat()));
+}
+
 #[test]
 fn subtitle_files() {
     let report = read_bytes("a.srt", SRT.as_bytes());

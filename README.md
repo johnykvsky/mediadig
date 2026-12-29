@@ -71,10 +71,15 @@ values. "Export" saves it all as text or JSON.
 
 ![The tree view with all details of an HDR film](screenshot-tree.png)
 
-Open or drop a folder, or several files, to see them in a table with the basic facts. Click a
-column title to sort. Double-click a file to see its details, and go through the others with
-the arrow keys, or with the names at the bottom of the window. The folder button brings the
-table back. "Export" in the table saves what is known about all its files.
+Open or drop a folder, or several files, to see them in a table with the basic facts. Click
+a column title to sort. Double-click a file to see its details, and go through the others
+with the arrow keys, or with the names at the bottom of the window. The folder button brings
+the table back. "Export" in the table saves what is known about all its files.
+
+The table has the video and audio files of the folder. Pictures, subtitles and other files
+are only counted; open or drop them as files to see their details. Folders inside it are left out until you turn on "Include
+subfolders", so a large drive opens quickly. Reading goes on in the background, and "Stop"
+ends it.
 
 ![A folder: every file with its format, picture, audio, bit rate, length and size](screenshot-folder.png)
 
@@ -86,6 +91,7 @@ table back. "Export" in the table saves what is known about all its files.
 | Ctrl+Shift+C | Copy the report as text |
 | Arrow keys | Previous or next file of the folder |
 | F1 | About mediarust: version and keys |
+| Escape | Close the dialog, or mediarust |
 
 ## The command line
 
