@@ -613,6 +613,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "egui_extras"
+version = "0.38.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dada321f2007e3eeb6a258cbf8f424f805f62c852471ef00d39a721d3609780b"
+dependencies = [
+ "ahash",
+ "egui",
+ "enum-map",
+ "itertools",
+ "log",
+ "profiling",
+]
+
+[[package]]
 name = "egui_glow"
 version = "0.38.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -664,6 +678,26 @@ name = "endi"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
+
+[[package]]
+name = "enum-map"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d4532960034c15ba2f55e9eee631040ecc473c32e6c4b200828c759840f13a06"
+dependencies = [
+ "enum-map-derive",
+]
+
+[[package]]
+name = "enum-map-derive"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7127272f64b3e098f7d81f350d672081b879bff896d219c42370dc858b1af9ff"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.12",
+]
 
 [[package]]
 name = "epaint"
@@ -1432,7 +1466,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "mediarust"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "mediarust-core",
  "tempfile",
@@ -1440,7 +1474,7 @@ dependencies = [
 
 [[package]]
 name = "mediarust-core"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "tempfile",
  "thiserror 2.0.27",
@@ -1448,10 +1482,11 @@ dependencies = [
 
 [[package]]
 name = "mediarust-gui"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "eframe",
  "egui-phosphor",
+ "egui_extras",
  "egui_kittest",
  "image",
  "mediarust-core",

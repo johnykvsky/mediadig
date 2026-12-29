@@ -10,6 +10,8 @@ repository.workspace = true
 [dependencies]
 # glow (OpenGL) starts faster and is smaller than the default wgpu.
 eframe = { version = "0.38.1", default-features = false, features = ["clipboard", "default_fonts", "glow", "links", "wayland", "x11"] }
+# The table for a folder.
+egui_extras = { version = "0.38.1", default-features = false }
 # Toolbar icons.
 egui-phosphor = { version = "0.15", default-features = false, features = ["regular"] }
 # For covers. Other formats are rare there.

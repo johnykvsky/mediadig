@@ -65,19 +65,26 @@ The build needs Rust 1.95 and `make`, and no other libraries.
 mediarust-gui film.mkv ~/Music
 ```
 
-Drop files or folders on it, or open them. **Summary** shows the most important facts,
-**Tree** and **Text** show everything, with a search for names and values. "All details"
-adds the raw values. "Export" writes all files in the list as text or JSON.
+Drop a file on it, or open one. **Summary** shows the most important facts, **Tree** and
+**Text** show everything, with a search for names and values. "All details" adds the raw
+values. "Export" saves it all as text or JSON.
 
 ![The tree view with all details of an HDR film](screenshot-tree.png)
+
+Open or drop a folder, or several files, to see them in a table with the basic facts. Click a
+column title to sort. Double-click a file to see its details, and go through the others with
+the arrow keys, or with the names at the bottom of the window. The folder button brings the
+table back. "Export" in the table saves what is known about all its files.
+
+![A folder: every file with its format, picture, audio, bit rate, length and size](screenshot-folder.png)
 
 | Key | |
 |---|---|
 | Ctrl+O | Open files |
+| Ctrl+Shift+O | Open a folder, or go back to it |
 | Ctrl+F | Search (Tree and Text) |
 | Ctrl+Shift+C | Copy the report as text |
-| Up, Down | Previous or next file |
-| Delete | Remove the file from the list, not from the disk |
+| Arrow keys | Previous or next file of the folder |
 | F1 | About mediarust: version and keys |
 
 ## The command line

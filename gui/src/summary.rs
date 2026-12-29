@@ -14,6 +14,79 @@ pub fn cards(report: &Report) -> Vec<Card> {
     streams.map(|(title, s)| card(title, s)).collect()
 }
 
+/// The columns after the name in the table of a folder, see `cells`.
+pub const COLUMNS: [&str; 6] = ["Format", "Picture", "Audio", "Bit rate", "Length", "Size"];
+
+/// A short text for the table, and the number to sort by if there is one.
+#[derive(Default)]
+pub struct Cell {
+    pub text: String,
+    pub number: Option<f64>,
+}
+
+pub fn cells(report: &Report) -> [Cell; COLUMNS.len()] {
+    let general = report.general();
+    let format = general.get("Format").unwrap_or_default();
+    let shown = |name: &str, number: &str| Cell {
+        text: general.get(name).unwrap_or_default().to_owned(),
+        number: general.number(number),
+    };
+    // In music, images are only covers.
+    let images = report
+        .of(Kind::Image)
+        .filter(|_| report.count(Kind::Audio) == 0);
+    let picture = report.of(Kind::Video).chain(images).next();
+    let picture = picture.map(|s| {
+        // The format of a photo is already in the first column.
+        let name = s.get("Format").filter(|name| *name != format);
+        let parts = [name.map(str::to_owned), size(s)];
+        Cell {
+            text: parts.into_iter().flatten().collect::<Vec<_>>().join(" · "),
+            number: s
+                .number("Width")
+                .zip(s.number("Height"))
+                .map(|(w, h)| w * h),
+        }
+    });
+    let audio = report.of(Kind::Audio).next().map(|s| {
+        let name = s.get("Format").filter(|name| *name != format);
+        let rate = s.get("SamplingRate/String").filter(|_| name.is_none());
+        let parts = [name, s.get("Channel(s)/String"), rate];
+        let mut text = parts.into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        let more = report.count(Kind::Audio) - 1;
+        if more > 0 {
+            text += &format!(" (+{more})");
+        }
+        Cell { text, number: None }
+    });
+    let length = general.number("Duration");
+    [
+        shown("Format", ""),
+        picture.unwrap_or_default(),
+        audio.unwrap_or_default(),
+        shown("OverallBitRate/String", "OverallBitRate"),
+        Cell {
+            text: length.map(clock).unwrap_or_default(),
+            number: length,
+        },
+        shown("FileSize/String", "FileSize"),
+    ]
+}
+
+/// "3:05" or "1:02:03"
+fn clock(ms: f64) -> String {
+    let seconds = (ms / 1000.0).round() as u64;
+    let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
+    match hours {
+        0 => format!("{minutes}:{seconds:02}"),
+        _ => format!("{hours}:{minutes:02}:{seconds:02}"),
+    }
+}
+
+fn size(s: &Stream) -> Option<String> {
+    Some(format!("{} × {}", s.get("Width")?, s.get("Height")?))
+}
+
 fn card(title: String, s: &Stream) -> Card {
     let facts: &[&str] = match s.kind {
         Kind::General => &[
@@ -115,9 +188,21 @@ fn format_name(s: &Stream) -> Option<String> {
 }
 
 fn picture_size(s: &Stream) -> Option<String> {
-    let (width, height) = (s.get("Width")?, s.get("Height")?);
+    let size = size(s)?;
     Some(match s.get("DisplayAspectRatio/String") {
-        Some(shape) if s.kind == Kind::Video => format!("{width} × {height} ({shape})"),
-        _ => format!("{width} × {height}"),
+        Some(shape) if s.kind == Kind::Video => format!("{size} ({shape})"),
+        _ => size,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::clock;
+
+    #[test]
+    fn lengths_are_short() {
+        assert_eq!(clock(400.0), "0:00");
+        assert_eq!(clock(185_000.0), "3:05");
+        assert_eq!(clock(3_723_000.0), "1:02:03");
+    }
 }

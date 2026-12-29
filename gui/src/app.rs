@@ -1,34 +1,41 @@
 //! What the window shows. Slow work happens on other threads, see `jobs`.
 
-use crate::jobs::{self, Analysed};
+use crate::jobs::{self, Outcome};
 use crate::summary::{self, Card};
 use crate::{atomic_file, theme};
 use eframe::egui::{
-    self, Align2, Button, CentralPanel, CollapsingHeader, Color32, Context, FontDefinitions,
-    FontId, Frame, Grid, Id, Key, KeyboardShortcut, Label, LayerId, Modal, Modifiers, Order, Panel,
-    Response, RichText, ScrollArea, Sides, TextEdit, TextStyle, TextureHandle, TextureOptions, Ui,
+    self, Align, Align2, Button, CentralPanel, CollapsingHeader, Color32, ColorImage, Context,
+    FontDefinitions, FontId, Frame, Grid, Id, Key, KeyboardShortcut, Label, LayerId, Layout, Modal,
+    Modifiers, Order, Panel, Response, RichText, ScrollArea, Sides, TextEdit, TextStyle,
+    TextureHandle, TextureOptions, Ui, ViewportCommand,
 };
 use egui_phosphor::regular as icon;
+use folder::{Action, Folder};
 use mediarust_core::{Line, Report, output};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
+mod folder;
 #[cfg(test)]
 mod tests;
 
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
+const OPEN_FOLDER: KeyboardShortcut =
+    KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::O);
 const FIND: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::F);
 const COPY: KeyboardShortcut =
     KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::C);
 
-const NAME: &str = concat!("mediarust ", env!("CARGO_PKG_VERSION"));
+const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 
 /// What background jobs send.
 enum News {
+    /// The answer of a file dialog, empty if it was cancelled.
     Picked(Vec<PathBuf>),
-    Analysed(Box<Analysed>),
+    One(PathBuf),
+    /// A folder, or several files.
+    Many(Vec<PathBuf>),
     Problem(String),
     /// The last message: a job that ends without it has crashed.
     End,
@@ -47,18 +54,70 @@ enum Export {
     Json,
 }
 
-struct Item {
-    id: u64,
-    path: PathBuf,
-    name: String,
-    report: Result<Arc<Report>, String>,
-    cover: Option<TextureHandle>,
+#[derive(Clone, Copy)]
+enum Dialog {
+    About,
+    Folder,
 }
 
-/// The selected file, prepared for drawing. Made again only when one of the first
-/// fields is different.
+/// The file on the screen.
+struct File {
+    path: PathBuf,
+    /// `None` until it is read for the first time.
+    report: Option<Outcome>,
+    cover: Option<TextureHandle>,
+    loading: Option<Receiver<(Outcome, Option<ColorImage>)>>,
+}
+
+impl File {
+    /// One from a folder has a report already. It is read again, for its cover, and as it
+    /// may have changed.
+    fn open(ctx: &Context, path: PathBuf, report: Option<Outcome>) -> Self {
+        let (sender, loading) = channel();
+        let (ctx, file) = (ctx.clone(), path.clone());
+        std::thread::spawn(move || {
+            let _ = sender.send(jobs::read(&file));
+            ctx.request_repaint();
+        });
+        Self {
+            path,
+            report,
+            cover: None,
+            loading: Some(loading),
+        }
+    }
+
+    fn report(&self) -> Option<&Arc<Report>> {
+        self.report.as_ref()?.as_ref().ok()
+    }
+
+    /// Whether the report is a new one.
+    fn receive(&mut self, ctx: &Context) -> bool {
+        let Some(loading) = &self.loading else {
+            return false;
+        };
+        let (report, cover) = match loading.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return false,
+            Err(TryRecvError::Disconnected) => {
+                (Err("Something went wrong inside mediarust.".into()), None)
+            }
+        };
+        self.loading = None;
+        self.report = Some(report);
+        self.cover = cover.map(|c| ctx.load_texture("cover", c, TextureOptions::LINEAR));
+        true
+    }
+}
+
+fn file_name(path: &Path) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str());
+    name.to_string_lossy().into_owned()
+}
+
+/// The file on the screen, prepared for drawing. Made again only when the report or one of
+/// the first fields is different.
 struct Shown {
-    id: u64,
     full: bool,
     search: String,
     cards: Vec<Card>,
@@ -70,17 +129,19 @@ pub struct App {
     ctx: Context,
     system: Option<theme::System>,
     jobs: Vec<Receiver<News>>,
-    /// Tells the threads that nobody waits for their files any more.
-    cancelled: Arc<AtomicBool>,
-    items: Vec<Item>,
-    next_id: u64,
-    selected: Option<u64>,
+    /// Only one file dialog at a time.
+    picking: bool,
+    file: Option<File>,
+    folder: Option<Folder>,
+    /// The row in `folder` that `file` came from.
+    place: Option<usize>,
+    title: String,
     view: View,
     full: bool,
     search: String,
     shown: Option<Shown>,
     problem: Option<String>,
-    about: bool,
+    dialog: Option<Dialog>,
 }
 
 impl App {
@@ -92,18 +153,19 @@ impl App {
             ctx: ctx.clone(),
             system: None,
             jobs: Vec::new(),
-            cancelled: Arc::default(),
-            items: Vec::new(),
-            next_id: 0,
-            selected: None,
+            picking: false,
+            file: None,
+            folder: None,
+            place: None,
+            title: String::new(),
             view: View::Summary,
             full: false,
             search: String::new(),
             shown: None,
             problem: None,
-            about: false,
+            dialog: None,
         };
-        app.analyse(paths);
+        app.add(paths);
         app
     }
 
@@ -127,19 +189,58 @@ impl App {
         self.jobs.push(receiver);
     }
 
-    fn analyse(&mut self, paths: Vec<PathBuf>) {
+    /// One file is shown, anything else goes into the table.
+    fn add(&mut self, paths: Vec<PathBuf>) {
         if paths.is_empty() {
             return;
         }
-        let cancelled = self.cancelled.clone();
+        // A slow disk must not stop the window.
         self.start(move |send| {
-            jobs::analyse(&paths, &cancelled, |found| {
-                send(News::Analysed(Box::new(found)));
+            send(match <[PathBuf; 1]>::try_from(paths) {
+                Ok([path]) if !path.is_dir() => News::One(path),
+                Ok(folder) => News::Many(folder.into()),
+                Err(paths) => News::Many(paths),
             });
         });
     }
 
+    fn open(&mut self, path: PathBuf, report: Option<Outcome>) {
+        self.file = Some(File::open(&self.ctx, path, report));
+        self.place = None;
+        self.shown = None;
+        self.dialog = None;
+        // Some of the window may be drawn already in this frame.
+        self.ctx.request_repaint();
+    }
+
+    fn open_from_folder(&mut self, row: usize) {
+        if let Some(folder) = &mut self.folder {
+            folder.go_to(row);
+            let row_data = &folder.rows[row];
+            let (path, report) = (row_data.path.clone(), row_data.report.clone());
+            self.open(path, Some(report));
+            self.place = Some(row);
+        }
+    }
+
+    /// The files before and after the one on the screen, if it is from a folder.
+    fn neighbours(&self) -> [Option<usize>; 2] {
+        match (&self.folder, self.place) {
+            (Some(folder), Some(place)) => folder.neighbours(place),
+            _ => [None, None],
+        }
+    }
+
+    fn show(&mut self, dialog: Dialog) {
+        self.dialog = Some(dialog);
+        self.ctx.request_repaint();
+    }
+
     fn pick(&mut self, folder: bool) {
+        if self.picking {
+            return;
+        }
+        self.picking = true;
         self.start(move |send| {
             let dialog = rfd::FileDialog::new();
             let picked = if folder {
@@ -151,16 +252,25 @@ impl App {
         });
     }
 
-    fn export(&mut self, format: Export) {
-        let reports = self.items.iter().filter_map(|i| i.report.clone().ok());
-        let reports: Vec<Arc<Report>> = reports.collect();
+    /// The table, or the question for a folder if there is no table yet.
+    fn folder_clicked(&mut self) {
+        if self.folder.is_some() {
+            self.show(Dialog::Folder);
+        } else {
+            self.pick(true);
+        }
+    }
+
+    /// Asks where, and saves. `name` is without an extension.
+    fn export(&mut self, reports: Vec<Arc<Report>>, name: String, format: Export) {
         let full = self.full;
         self.start(move |send| {
-            let name = match format {
-                Export::Text => "media.txt",
-                Export::Json => "media.json",
+            let extension = match format {
+                Export::Text => "txt",
+                Export::Json => "json",
             };
-            let Some(path) = rfd::FileDialog::new().set_file_name(name).save_file() else {
+            let dialog = rfd::FileDialog::new().set_file_name(format!("{name}.{extension}"));
+            let Some(path) = dialog.save_file() else {
                 return;
             };
             if let Err(error) =
@@ -191,78 +301,63 @@ impl App {
             }
         });
         if crashed {
+            self.picking = false;
             self.problem = Some("Something went wrong inside mediarust.".to_owned());
         }
         for message in news {
             match message {
-                News::Picked(paths) => self.analyse(paths),
-                News::Analysed(found) => self.add(*found),
+                News::Picked(paths) => {
+                    self.picking = false;
+                    self.add(paths);
+                }
+                News::One(path) => self.open(path, None),
+                News::Many(paths) => {
+                    self.place = None;
+                    self.folder = Some(Folder::new(&self.ctx, paths));
+                    self.show(Dialog::Folder);
+                }
                 News::Problem(problem) => self.problem = Some(problem),
                 News::End => {}
             }
         }
-    }
-
-    fn add(&mut self, found: Analysed) {
-        self.next_id += 1;
-        let id = self.next_id;
-        let name = found.path.file_name().unwrap_or(found.path.as_os_str());
-        let cover = found.cover.map(|picture| {
-            let options = TextureOptions::LINEAR;
-            self.ctx
-                .load_texture(format!("cover {id}"), picture, options)
-        });
-        let item = Item {
-            id,
-            name: name.to_string_lossy().into_owned(),
-            path: found.path,
-            report: found.report.map(Arc::new),
-            cover,
-        };
-        // A file that is opened again is read again, but stays where it is.
-        match self.items.iter_mut().find(|old| old.path == item.path) {
-            Some(old) => {
-                if self.selected == Some(old.id) {
-                    self.selected = Some(id);
-                }
-                *old = item;
-            }
-            None => self.items.push(item),
+        if let Some(file) = &mut self.file
+            && file.receive(&self.ctx)
+        {
+            self.shown = None;
         }
-        self.selected.get_or_insert(id);
+        if let Some(folder) = &mut self.folder {
+            folder.receive();
+        }
     }
 
-    fn position(&self) -> Option<usize> {
-        self.items.iter().position(|i| Some(i.id) == self.selected)
-    }
-
-    fn remove_selected(&mut self) {
-        let Some(at) = self.position() else { return };
-        self.items.remove(at);
-        let next = self.items.get(at).or(self.items.last());
-        self.selected = next.map(|item| item.id);
-    }
-
-    fn clear(&mut self) {
-        // Files that are still being read must not come back.
-        self.cancelled.store(true, Relaxed);
-        self.cancelled = Arc::default();
-        self.jobs.clear();
-        self.items.clear();
-        self.selected = None;
+    /// The window is named after its file, to tell several apart.
+    fn update_title(&mut self) {
+        let title = match &self.file {
+            Some(file) => format!("{} – mediarust", file_name(&file.path)),
+            None => "mediarust".to_owned(),
+        };
+        if self.title != title {
+            self.ctx
+                .send_viewport_cmd(ViewportCommand::Title(title.clone()));
+            self.title = title;
+        }
     }
 
     fn copy(&self) {
-        if let Some(Ok(report)) = self.position().map(|at| &self.items[at].report) {
+        if let Some(report) = self.file.as_ref().and_then(File::report) {
             self.ctx.copy_text(output::text(report, self.full));
         }
     }
 
     fn keys(&mut self, ui: &Ui) {
-        if self.problem.is_some() || self.about {
+        if self.problem.is_some() || self.dialog.is_some() {
             return;
         }
         let pressed = |shortcut| ui.input_mut(|i| i.consume_shortcut(shortcut));
+        // First the one with Shift: the other would take it as well.
+        if pressed(&OPEN_FOLDER) {
+            self.folder_clicked();
+        }
         if pressed(&OPEN) {
             self.pick(false);
         }
@@ -273,165 +368,170 @@ impl App {
             ui.memory_mut(|m| m.request_focus(search_id()));
         }
         if ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) {
-            self.about = true;
+            self.show(Dialog::About);
         }
         // The other keys belong to whatever has the focus.
         if ui.memory(|m| m.focused().is_some()) {
             return;
         }
-        let key = |key| ui.input_mut(|i| i.consume_key(Modifiers::NONE, key));
-        if key(Key::Delete) {
-            self.remove_selected();
-        }
-        let step = i32::from(key(Key::ArrowDown)) - i32::from(key(Key::ArrowUp));
-        if let Some(at) = self.position().filter(|_| step != 0) {
-            let next = at.saturating_add_signed(step as isize);
-            if let Some(item) = self.items.get(next) {
-                self.selected = Some(item.id);
+        // As in the table, and as the names are placed at the bottom.
+        let keys = [
+            [Key::ArrowLeft, Key::ArrowUp],
+            [Key::ArrowRight, Key::ArrowDown],
+        ];
+        for (row, keys) in self.neighbours().into_iter().zip(keys) {
+            let mut pressed = |key| ui.input_mut(|i| i.consume_key(Modifiers::NONE, key));
+            if let (Some(row), true) = (row, keys.into_iter().any(&mut pressed)) {
+                self.open_from_folder(row);
+                break;
             }
         }
     }
 
     fn toolbar(&mut self, ui: &mut Ui) {
-        let any = self.items.iter().any(|i| i.report.is_ok());
-        let current = self
-            .position()
-            .is_some_and(|at| self.items[at].report.is_ok());
-        let busy = !self.jobs.is_empty();
-        ui.horizontal_wrapped(|ui| {
-            // Flat buttons keep their padding, so they need less space between them.
-            ui.spacing_mut().item_spacing.x = 4.0;
-            ui.spacing_mut().button_padding = [6.0, 4.0].into();
-            let hint = format!("Open files ({})", ui.ctx().format_shortcut(&OPEN));
-            if tool(ui, true, icon::FILE_PLUS, "Open files", &hint).clicked() {
-                self.pick(false);
-            }
-            let hint = "Open a folder";
-            if tool(ui, true, icon::FOLDER_OPEN, "Open folder", hint).clicked() {
-                self.pick(true);
-            }
-            ui.separator();
-            let hint = format!(
-                "Copy everything about this file as text ({})",
-                ui.ctx().format_shortcut(&COPY)
-            );
-            if tool(ui, current, icon::COPY, "Copy", &hint).clicked() {
-                self.copy();
-            }
-            ui.add_enabled_ui(any, |ui| {
-                let button = flat(icon::EXPORT);
-                let menu = egui::containers::menu::MenuButton::from_button(button);
-                let (button, _) = menu.ui(ui, |ui| {
-                    if ui.button("All files as text…").clicked() {
-                        self.export(Export::Text);
-                    }
-                    if ui.button("All files as JSON…").clicked() {
-                        self.export(Export::Json);
-                    }
-                });
-                explain(button, "Export", "Save what is known about all files");
-            });
-            let enabled = busy || !self.items.is_empty();
-            let hint = "Clear the list. The files stay on the disk.";
-            if tool(ui, enabled, icon::BROOM, "Clear", hint).clicked() {
-                self.clear();
-            }
-            ui.separator();
-            for (view, icon, name, hint) in [
-                (
-                    View::Summary,
-                    icon::INFO,
-                    "Summary",
-                    "Summary: the most important facts",
-                ),
-                (
-                    View::Tree,
-                    icon::TREE_VIEW,
-                    "Tree",
-                    "Tree: all facts, in groups",
-                ),
-                (
-                    View::Text,
-                    icon::TEXT_ALIGN_LEFT,
-                    "Text",
-                    "Text: all facts, as on the command line",
-                ),
-            ] {
-                let chosen = self.view == view;
-                if explain(ui.add(toggle(icon, chosen)), name, hint).clicked() {
-                    self.view = view;
+        // The row starts as high as the buttons, so that all is centred in it.
+        ui.spacing_mut().interact_size.y = 28.0;
+        // Flat buttons keep their padding, so they need less space between them.
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.spacing_mut().button_padding = [6.0, 4.0].into();
+        let wide = ui.available_width() > 640.0;
+        // The right side first: the rest gets the space that is left.
+        ui.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let hint = "About mediarust, and its keys (F1)";
+                if tool(ui, true, icon::QUESTION, "About", hint).clicked() {
+                    self.show(Dialog::About);
                 }
-            }
-            ui.separator();
-            let enabled = self.view != View::Summary;
-            let button = ui.add_enabled(enabled, toggle(icon::LIST_PLUS, self.full));
-            let hint = "All details: also show the raw values";
-            if explain(button, "All details", hint).clicked() {
-                self.full = !self.full;
-            }
-            let edit = TextEdit::singleline(&mut self.search)
-                .id(search_id())
-                .hint_text(format!("{} Search", icon::MAGNIFYING_GLASS))
-                .desired_width(160.0);
-            ui.add_enabled(enabled, edit).accessible_name("Search");
-            let hint = "About mediarust, and its keys (F1)";
-            if tool(ui, true, icon::QUESTION, "About", hint).clicked() {
-                self.about = true;
-            }
-            if busy {
-                ui.spinner();
-            }
+                if wide {
+                    ui.weak(VERSION);
+                }
+                // The reading goes on when the table is closed.
+                if let Some(progress) = self.folder.as_ref().and_then(Folder::progress) {
+                    ui.spinner()
+                        .on_hover_text(format!("Reading the folder: {progress}"));
+                }
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    self.toolbar_left(ui);
+                });
+            });
         });
     }
 
-    fn list(&mut self, ui: &mut Ui) {
-        let height = ui.spacing().interact_size.y;
-        let mut remove = false;
-        ScrollArea::vertical().auto_shrink(false).show_rows(
-            ui,
-            height,
-            self.items.len(),
-            |ui, rows| {
-                for item in &self.items[rows] {
-                    ui.push_id(item.id, |ui| {
-                        let mut text = RichText::new(&item.name);
-                        if item.report.is_err() {
-                            text = text.color(ui.visuals().error_fg_color);
-                        }
-                        let selected = Some(item.id) == self.selected;
-                        let button = Button::new(text)
-                            .selected(selected)
-                            .frame_when_inactive(selected)
-                            .truncate()
-                            .min_size([ui.available_width(), height].into());
-                        let row = ui.add(button).on_hover_text(item.path.to_string_lossy());
-                        if row.clicked() || row.secondary_clicked() {
-                            self.selected = Some(item.id);
-                            // The arrow keys go on from here, not through the buttons.
-                            row.surrender_focus();
-                        }
-                        row.context_menu(|ui| {
-                            if ui.button("Copy path").clicked() {
-                                ui.copy_text(item.path.to_string_lossy().into_owned());
-                            }
-                            remove = ui.button("Remove from list").clicked();
-                        });
-                    });
-                }
-            },
+    fn toolbar_left(&mut self, ui: &mut Ui) {
+        let hint = format!("Open files ({})", ui.ctx().format_shortcut(&OPEN));
+        if tool(ui, !self.picking, icon::FILE_PLUS, "Open files", &hint).clicked() {
+            self.pick(false);
+        }
+        let keys = ui.ctx().format_shortcut(&OPEN_FOLDER);
+        let (name, hint) = if self.folder.is_some() {
+            (
+                "Show folder",
+                format!("Show the files of the folder ({keys})"),
+            )
+        } else {
+            ("Open folder", format!("Open a folder ({keys})"))
+        };
+        let enabled = self.folder.is_some() || !self.picking;
+        if tool(ui, enabled, icon::FOLDER_OPEN, name, &hint).clicked() {
+            self.folder_clicked();
+        }
+        ui.separator();
+        let report = self.file.as_ref().and_then(File::report).cloned();
+        let hint = format!(
+            "Copy everything about this file as text ({})",
+            ui.ctx().format_shortcut(&COPY)
         );
-        if remove {
-            self.remove_selected();
+        if tool(ui, report.is_some(), icon::COPY, "Copy", &hint).clicked() {
+            self.copy();
+        }
+        ui.add_enabled_ui(report.is_some(), |ui| {
+            let hint = "Save what is known about this file";
+            if let Some(format) = export_menu(ui, flat(icon::EXPORT), hint)
+                && let Some(report) = report
+            {
+                let name = file_name(&report.path);
+                self.export(vec![report], name, format);
+            }
+        });
+        ui.separator();
+        for (view, icon, name, hint) in [
+            (
+                View::Summary,
+                icon::INFO,
+                "Summary",
+                "Summary: the most important facts",
+            ),
+            (
+                View::Tree,
+                icon::TREE_VIEW,
+                "Tree",
+                "Tree: all facts, in groups",
+            ),
+            (
+                View::Text,
+                icon::TEXT_ALIGN_LEFT,
+                "Text",
+                "Text: all facts, as on the command line",
+            ),
+        ] {
+            let chosen = self.view == view;
+            if explain(ui.add(toggle(icon, chosen)), name, hint).clicked() {
+                self.view = view;
+            }
+        }
+        ui.separator();
+        let enabled = self.view != View::Summary;
+        let button = ui.add_enabled(enabled, toggle(icon::LIST_PLUS, self.full));
+        let hint = "All details: also show the raw values";
+        if explain(button, "All details", hint).clicked() {
+            self.full = !self.full;
+        }
+        let edit = TextEdit::singleline(&mut self.search)
+            .id(search_id())
+            .hint_text(format!("{} Search", icon::MAGNIFYING_GLASS))
+            .align(Align2::LEFT_CENTER)
+            .desired_width((ui.available_width() - 12.0).clamp(40.0, 160.0));
+        ui.add_enabled(enabled, edit).accessible_name("Search");
+    }
+
+    /// Below everything: the file before on the left, the one after on the right.
+    fn neighbour_bar(&mut self, ui: &mut Ui) {
+        let Some(folder) = &self.folder else { return };
+        let mut open = None;
+        ui.columns(2, |sides| {
+            let layouts = [
+                Layout::left_to_right(Align::Center),
+                Layout::right_to_left(Align::Center),
+            ];
+            let parts = sides.iter_mut().zip(layouts).zip(self.neighbours());
+            for (i, ((ui, layout), row)) in parts.enumerate() {
+                let Some(row) = row else { continue };
+                let file = &folder.rows[row];
+                let name = file.name.as_str();
+                let (button, what) = if i == 0 {
+                    (Button::new((icon::CARET_LEFT, name)), "Previous file")
+                } else {
+                    (Button::new((name, icon::CARET_RIGHT)), "Next file")
+                };
+                ui.with_layout(layout, |ui| {
+                    let button = ui.add(button.truncate().frame_when_inactive(false));
+                    let hint = format!("{what}: {}", file.path.display());
+                    if explain(button, what, &hint).clicked() {
+                        open = Some(row);
+                    }
+                });
+            }
+        });
+        if let Some(row) = open {
+            self.open_from_folder(row);
         }
     }
 
     fn prepare(&mut self) {
-        let Some(item) = self.position().map(|at| &self.items[at]) else {
-            self.shown = None;
+        let Some(report) = self.file.as_ref().and_then(File::report) else {
             return;
         };
-        let Ok(report) = &item.report else { return };
-        let same = |s: &Shown| s.id == item.id && s.full == self.full && s.search == self.search;
+        let same = |s: &Shown| s.full == self.full && s.search == self.search;
         if self.shown.as_ref().is_some_and(same) {
             return;
         }
@@ -451,7 +551,6 @@ impl App {
             lines.collect::<Vec<_>>().join("\n")
         };
         self.shown = Some(Shown {
-            id: item.id,
             full: self.full,
             search: self.search.clone(),
             cards: summary::cards(report),
@@ -462,19 +561,42 @@ impl App {
 
     fn details(&mut self, ui: &mut Ui) {
         self.prepare();
-        let Some(item) = self.position().map(|at| &self.items[at]) else {
+        let Some(file) = &self.file else {
             ui.centered_and_justified(|ui| {
-                ui.label(if self.jobs.is_empty() {
-                    "Drop media files or folders here, or open them with the buttons above."
+                ui.label(if self.jobs.is_empty() || self.picking {
+                    "Drop a media file or a folder here, or open one with the buttons above."
                 } else {
                     "Reading…"
                 });
             });
             return;
         };
-        if let Err(problem) = &item.report {
-            ui.colored_label(ui.visuals().error_fg_color, problem);
-            return;
+        let place = self.folder.as_ref().zip(self.place);
+        let place = place.and_then(|(folder, row)| folder.place(row));
+        Sides::new().shrink_left().show(
+            ui,
+            |ui| {
+                let name = RichText::new(file_name(&file.path)).heading();
+                ui.add(Label::new(name).truncate())
+                    .on_hover_text(file.path.to_string_lossy());
+            },
+            |ui| {
+                if let Some(place) = place {
+                    ui.weak(place);
+                }
+            },
+        );
+        ui.add_space(4.0);
+        match &file.report {
+            None => {
+                ui.weak("Reading…");
+                return;
+            }
+            Some(Err(problem)) => {
+                ui.colored_label(ui.visuals().error_fg_color, problem);
+                return;
+            }
+            Some(Ok(_)) => {}
         }
         let Some(shown) = &self.shown else { return };
         let empty = match self.view {
@@ -487,10 +609,10 @@ impl App {
             return;
         }
         ScrollArea::both()
-            .id_salt((item.id, self.view as u8))
+            .id_salt((&file.path, self.view as u8))
             .auto_shrink(false)
             .show(ui, |ui| match self.view {
-                View::Summary => cards(ui, &shown.cards, item.cover.as_ref()),
+                View::Summary => cards(ui, &shown.cards, file),
                 View::Tree => tree(ui, &shown.groups),
                 View::Text => {
                     // A `&str` can be selected and copied, but not changed.
@@ -509,13 +631,13 @@ impl App {
             let paths = i.raw.dropped_files.iter().map(|f| f.path().to_owned());
             (!i.raw.hovered_files.is_empty(), paths.collect::<Vec<_>>())
         });
-        self.analyse(dropped);
+        self.add(dropped);
         if hovering {
             let layer = LayerId::new(Order::Foreground, Id::unique("drop"));
             let (painter, area) = (ctx.layer_painter(layer), ctx.content_rect());
             painter.rect_filled(area, 0.0, Color32::from_black_alpha(180));
             let font = FontId::proportional(24.0);
-            let text = "Drop to add these files";
+            let text = "Drop to open";
             painter.text(
                 area.center(),
                 Align2::CENTER_CENTER,
@@ -545,7 +667,7 @@ impl App {
     fn show_about(&mut self, ctx: &Context) {
         let modal = Modal::new(Id::unique("about")).show(ctx, |ui| {
             ui.set_max_width(380.0);
-            ui.heading(NAME);
+            ui.heading(format!("mediarust {VERSION}"));
             ui.label(
                 "Shows technical details and tags of video, audio, subtitle and picture files.",
             );
@@ -559,10 +681,13 @@ impl App {
                 .show(ui, |ui| {
                     for (keys, what) in [
                         (ctx.format_shortcut(&OPEN).as_str(), "Open files"),
+                        (
+                            &ctx.format_shortcut(&OPEN_FOLDER),
+                            "Open a folder, or go back to it",
+                        ),
                         (&ctx.format_shortcut(&FIND), "Search (Tree and Text)"),
                         (&ctx.format_shortcut(&COPY), "Copy the report as text"),
-                        ("Up, Down", "Previous or next file"),
-                        ("Delete", "Remove the file from the list"),
+                        ("Arrow keys", "Previous or next file of the folder"),
                         ("F1", "Show this"),
                     ] {
                         ui.strong(keys);
@@ -578,7 +703,24 @@ impl App {
             clicked || free && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter))
         });
         if modal.inner || modal.should_close() {
-            self.about = false;
+            self.dialog = None;
+        }
+    }
+
+    fn show_folder(&mut self, ctx: &Context) {
+        let Some(folder) = &mut self.folder else {
+            self.dialog = None;
+            return;
+        };
+        match folder.dialog(ctx, !self.picking) {
+            None => {}
+            Some(Action::Pick) => self.pick(true),
+            Some(Action::Open(row)) => self.open_from_folder(row),
+            Some(Action::Export(format)) => {
+                let reports = folder.reports();
+                self.export(reports, "media".to_owned(), format);
+            }
+            Some(Action::Close) => self.dialog = None,
         }
     }
 }
@@ -587,6 +729,7 @@ impl eframe::App for App {
     /// Also called while the window is hidden. Nothing may be drawn here.
     fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.receive();
+        self.update_title();
         if let Some(system) = &self.system {
             ctx.set_theme(system.theme().unwrap_or(egui::Theme::Light));
         }
@@ -595,24 +738,18 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         self.keys(ui);
         Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
-        Panel::bottom("version").show(ui, |ui| {
-            let text = RichText::new(NAME).small().weak();
-            Sides::new().show(ui, |_| {}, |ui| ui.label(text));
-        });
-        if !self.items.is_empty() {
-            Panel::left("files")
-                .resizable(true)
-                .default_size(220.0)
-                .show(ui, |ui| self.list(ui));
+        if self.neighbours() != [None, None] {
+            Panel::bottom("neighbours").show(ui, |ui| self.neighbour_bar(ui));
         }
         CentralPanel::default().show(ui, |ui| self.details(ui));
         let ctx = ui.ctx().clone();
         self.dropped(&ctx);
         // One dialog at a time, problems first.
-        if self.problem.is_some() {
-            self.show_problem(&ctx);
-        } else if self.about {
-            self.show_about(&ctx);
+        match self.dialog {
+            _ if self.problem.is_some() => self.show_problem(&ctx),
+            Some(Dialog::About) => self.show_about(&ctx),
+            Some(Dialog::Folder) => self.show_folder(&ctx),
+            None => {}
         }
     }
 }
@@ -639,6 +776,17 @@ fn tool(ui: &mut Ui, enabled: bool, icon: &str, name: &str, hint: &str) -> Respo
     explain(ui.add_enabled(enabled, flat(icon)), name, hint)
 }
 
+fn export_menu(ui: &mut Ui, button: Button<'_>, hint: &str) -> Option<Export> {
+    let menu = egui::containers::menu::MenuButton::from_button(button);
+    let (button, chosen) = menu.ui(ui, |ui| {
+        let text = ui.button("As text…").clicked().then_some(Export::Text);
+        let json = ui.button("As JSON…").clicked().then_some(Export::Json);
+        text.or(json)
+    });
+    explain(button, "Export", hint);
+    chosen.and_then(|menu| menu.inner)
+}
+
 fn search_id() -> Id {
     Id::unique("search")
 }
@@ -653,14 +801,19 @@ fn exported(reports: &[Arc<Report>], format: Export, full: bool) -> String {
     }
 }
 
-fn cards(ui: &mut Ui, cards: &[Card], cover: Option<&TextureHandle>) {
+fn cards(ui: &mut Ui, cards: &[Card], file: &File) {
+    let size = [jobs::COVER as f32; 2];
+    // Keeps its place free, or the text would jump with each file.
+    let coming = file.loading.is_some() && file.report().is_some_and(|r| r.general().has("Cover"));
     for (at, card) in cards.iter().enumerate() {
         Frame::group(ui.style()).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal_top(|ui| {
-                if let Some(cover) = cover.filter(|_| at == 0) {
+                if let Some(cover) = file.cover.as_ref().filter(|_| at == 0) {
                     let picture = egui::Image::new(cover).alt_text("Cover");
-                    ui.add(picture.max_size([jobs::COVER as f32; 2].into()));
+                    ui.add(picture.max_size(size.into()));
+                } else if coming && at == 0 {
+                    ui.allocate_space(size.into());
                 }
                 ui.vertical(|ui| {
                     ui.strong(&card.title);

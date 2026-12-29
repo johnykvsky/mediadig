@@ -50,8 +50,15 @@ fn start(paths: Vec<PathBuf>) -> Window {
             },
             TestApp(None),
         );
-    wait_until(&mut window, "ready", |app| app.jobs.is_empty());
+    wait_until(&mut window, "ready", idle);
     window
+}
+
+/// Nothing is being read.
+fn idle(app: &App) -> bool {
+    let file = app.file.as_ref().is_none_or(|file| file.loading.is_none());
+    let folder = app.folder.as_ref().is_none_or(|f| f.progress().is_none());
+    app.jobs.is_empty() && file && folder
 }
 
 /// Waits for background work, however slow the machine is.
@@ -83,9 +90,41 @@ fn wav(folder: &Path, name: &str) -> PathBuf {
     path
 }
 
-fn selected(window: &Window) -> Option<String> {
-    let app = window.state();
-    app.position().map(|at| app.items[at].name.clone())
+/// A folder with a file for each name.
+fn folder(names: &[&str]) -> tempfile::TempDir {
+    let folder = tempfile::tempdir().unwrap();
+    for name in names {
+        fs::create_dir_all(folder.path().join(name).parent().unwrap()).unwrap();
+        wav(folder.path(), name);
+    }
+    folder
+}
+
+fn press(window: &mut Window, key: Key) {
+    window.key_press(key);
+    window.run_steps(3);
+}
+
+/// The file on the screen.
+fn shown(window: &Window) -> Option<String> {
+    let file = window.state().file.as_ref();
+    file.map(|file| file_name(&file.path))
+}
+
+fn in_table(window: &Window) -> bool {
+    matches!(window.state().dialog, Some(Dialog::Folder))
+}
+
+/// The names in the table, from top to bottom.
+fn listed(window: &Window) -> Vec<&str> {
+    let folder = window.state().folder.as_ref().unwrap();
+    let mut names = Vec::new();
+    let mut next = (0..folder.rows.len()).find(|&row| folder.neighbours(row)[0].is_none());
+    while let Some(row) = next {
+        names.push(folder.rows[row].name.as_str());
+        next = folder.neighbours(row)[1];
+    }
+    names
 }
 
 #[test]
@@ -108,7 +147,7 @@ fn shows_a_summary_the_tree_and_the_text() {
 #[test]
 fn shows_the_version() {
     let window = start(Vec::new());
-    assert!(window.query_by_label(NAME).is_some());
+    assert!(window.query_by_label(VERSION).is_some());
 }
 
 #[test]
@@ -116,13 +155,14 @@ fn about_opens_and_closes() {
     let folder = tempfile::tempdir().unwrap();
     let mut window = start(vec![wav(folder.path(), "a.wav")]);
     click(&mut window, "About");
-    assert!(window.query_by_label("Previous or next file").is_some());
+    assert!(
+        window
+            .query_by_label("Previous or next file of the folder")
+            .is_some()
+    );
     assert!(window.query_by_label_contains("MediaArea.net").is_some());
-    window.key_press(Key::Delete);
-    window.run_steps(3);
-    assert_eq!(window.state().items.len(), 1, "the list is behind it");
     click(&mut window, "Close");
-    assert!(!window.state().about);
+    assert!(window.state().dialog.is_none());
     // From the search field as well.
     click(&mut window, "Tree");
     for key in [Key::Enter, Key::Escape] {
@@ -130,10 +170,10 @@ fn about_opens_and_closes() {
         window.run_steps(3);
         window.key_press(Key::F1);
         window.run_steps(3);
-        assert!(window.state().about);
+        assert!(window.state().dialog.is_some());
         window.key_press(key);
         window.run_steps(3);
-        assert!(!window.state().about, "{key:?}");
+        assert!(window.state().dialog.is_none(), "{key:?}");
     }
 }
 
@@ -171,33 +211,165 @@ fn searches_names_and_values() {
 }
 
 #[test]
-fn folders_and_the_keyboard() {
-    let folder = tempfile::tempdir().unwrap();
-    for name in ["a.wav", "b.wav", "c.wav"] {
-        wav(folder.path(), name);
-    }
-    let mut window = start(vec![folder.path().to_owned()]);
-    assert_eq!(selected(&window).as_deref(), Some("a.wav"));
-    click(&mut window, "b.wav");
-    window.key_press(Key::ArrowDown);
-    window.run_steps(3);
-    assert_eq!(selected(&window).as_deref(), Some("c.wav"));
-    window.key_press(Key::Delete);
-    window.run_steps(3);
-    assert_eq!(selected(&window).as_deref(), Some("b.wav"));
-    click(&mut window, "Clear");
-    assert!(window.query_by_label_contains("Drop media files").is_some());
+fn a_single_file_opens_without_the_table() {
+    let folder = folder(&["a.wav", "b.wav"]);
+    let mut window = start(vec![folder.path().join("a.wav")]);
+    assert_eq!(shown(&window).as_deref(), Some("a.wav"));
+    assert_eq!(window.state().title, "a.wav – mediarust");
+    assert!(!in_table(&window));
+    assert!(window.query_by_label("Next file").is_none());
+    press(&mut window, Key::ArrowRight);
+    assert_eq!(shown(&window).as_deref(), Some("a.wav"));
 }
 
 #[test]
-fn opening_a_file_again_does_not_add_it_twice() {
-    let folder = tempfile::tempdir().unwrap();
-    let file = wav(folder.path(), "a.wav");
-    let mut window = start(vec![file.clone(), file.clone()]);
-    window.state_mut().analyse(vec![file]);
-    wait_until(&mut window, "read", |app| app.jobs.is_empty());
-    assert_eq!(window.state().items.len(), 1);
-    assert_eq!(selected(&window).as_deref(), Some("a.wav"));
+fn a_folder_opens_as_a_table() {
+    let folder = folder(&["a.wav", "disc 2/b.wav"]);
+    fs::write(folder.path().join("notes.xyz"), "nothing").unwrap();
+    let mut window = start(vec![folder.path().to_owned()]);
+    assert!(in_table(&window));
+    assert_eq!(listed(&window), ["a.wav", "b.wav"]);
+    assert!(window.query_by_label("b.wavdisc 2").is_some());
+    assert!(window.query_by_label("1 other files not shown").is_some());
+    assert_eq!(window.query_all_by_label("0:01").count(), 2);
+    assert_eq!(shown(&window), None);
+    // The first one is selected.
+    press(&mut window, Key::Enter);
+    assert!(!in_table(&window));
+    assert_eq!(shown(&window).as_deref(), Some("a.wav"));
+}
+
+#[test]
+fn the_arrow_keys_go_through_the_folder() {
+    let folder = folder(&["a.wav", "b.wav", "c.wav"]);
+    let mut window = start(vec![folder.path().to_owned()]);
+    press(&mut window, Key::ArrowDown);
+    click(&mut window, "Open");
+    assert_eq!(shown(&window).as_deref(), Some("b.wav"));
+    assert!(window.query_by_label("2 of 3").is_some());
+    for (key, name) in [
+        (Key::ArrowRight, "c.wav"),
+        (Key::ArrowRight, "c.wav"),
+        (Key::ArrowLeft, "b.wav"),
+        (Key::ArrowUp, "a.wav"),
+        (Key::ArrowUp, "a.wav"),
+        (Key::ArrowDown, "b.wav"),
+    ] {
+        press(&mut window, key);
+        assert_eq!(shown(&window).as_deref(), Some(name), "{key:?}");
+    }
+    // Also after the mouse was used.
+    click(&mut window, "Next file");
+    assert_eq!(shown(&window).as_deref(), Some("c.wav"));
+    press(&mut window, Key::ArrowLeft);
+    click(&mut window, "Tree");
+    press(&mut window, Key::ArrowLeft);
+    assert_eq!(shown(&window).as_deref(), Some("a.wav"));
+    // Back in the table, the file from the screen is selected.
+    click(&mut window, "Show folder");
+    assert!(in_table(&window));
+    press(&mut window, Key::ArrowDown);
+    press(&mut window, Key::Enter);
+    assert_eq!(shown(&window).as_deref(), Some("b.wav"));
+    // While typing they move the cursor.
+    window.key_press_modifiers(Modifiers::COMMAND, Key::F);
+    window.run_steps(3);
+    press(&mut window, Key::ArrowLeft);
+    assert_eq!(shown(&window).as_deref(), Some("b.wav"));
+}
+
+#[test]
+fn the_table_can_be_sorted_and_closed() {
+    let folder = folder(&["a.wav", "b.wav", "c.wav"]);
+    // Larger than the others.
+    let mut bytes = fs::read(folder.path().join("b.wav")).unwrap();
+    bytes.resize(200_000, 0);
+    fs::write(folder.path().join("b.wav"), bytes).unwrap();
+    let mut window = start(vec![folder.path().to_owned()]);
+    click(&mut window, "Size");
+    assert_eq!(listed(&window), ["a.wav", "c.wav", "b.wav"]);
+    click(&mut window, "Size");
+    assert_eq!(listed(&window)[0], "b.wav");
+    click(&mut window, "File");
+    click(&mut window, "File");
+    assert_eq!(listed(&window), ["c.wav", "b.wav", "a.wav"]);
+    press(&mut window, Key::Escape);
+    assert!(!in_table(&window));
+    // It is still there.
+    window.key_press_modifiers(Modifiers::COMMAND | Modifiers::SHIFT, Key::O);
+    window.run_steps(3);
+    assert!(in_table(&window));
+    assert!(!window.state().picking);
+    click(&mut window, "Close");
+    assert!(!in_table(&window));
+}
+
+#[test]
+fn the_table_fits_into_the_smallest_window() {
+    let names: Vec<_> = (0..30).map(|i| format!("{i}.wav")).collect();
+    let folder = folder(&names.iter().map(String::as_str).collect::<Vec<_>>());
+    let mut window = start(vec![folder.path().to_owned()]);
+    window.set_size([480.0, 320.0].into());
+    window.run_steps(3);
+    assert!(window.get_by_label("Select folder…").rect().top() > 0.0);
+    assert!(window.get_by_label("Open").rect().bottom() < 320.0);
+}
+
+#[test]
+fn files_without_a_value_are_sorted_last() {
+    let cell = |text: &str, number| summary::Cell {
+        text: text.to_owned(),
+        number,
+    };
+    let (small, large) = (cell("9 KiB", Some(9.0)), cell("10 KiB", Some(10.0)));
+    let none = summary::Cell::default();
+    for ascending in [true, false] {
+        assert!(folder::compare(&small, &none, ascending).is_lt());
+        assert_eq!(
+            folder::compare(&small, &large, ascending).is_lt(),
+            ascending
+        );
+    }
+}
+
+#[test]
+fn several_files_go_into_the_table_once() {
+    let folder = folder(&["a.wav", "b.wav"]);
+    let file = |name| folder.path().join(name);
+    // One named by the user is shown, even if it is not a media file.
+    fs::write(file("notes.xyz"), "nothing").unwrap();
+    let paths = ["a.wav", "b.wav", "a.wav", "notes.xyz"];
+    let window = start(paths.map(file).into());
+    assert_eq!(listed(&window), ["a.wav", "b.wav", "notes.xyz"]);
+}
+
+#[test]
+fn opening_another_file_leaves_the_folder() {
+    let folder = folder(&["a.wav", "b.wav"]);
+    let other = tempfile::tempdir().unwrap();
+    let mut window = start(vec![folder.path().to_owned()]);
+    press(&mut window, Key::Enter);
+    window.state_mut().add(vec![wav(other.path(), "x.wav")]);
+    wait_until(&mut window, "opened", |app| {
+        app.place.is_none() && idle(app)
+    });
+    press(&mut window, Key::ArrowRight);
+    assert_eq!(shown(&window).as_deref(), Some("x.wav"));
+    assert!(window.state().folder.is_some());
+}
+
+#[test]
+fn the_export_menu_works_in_the_table() {
+    let folder = folder(&["a.wav"]);
+    let mut window = start(vec![folder.path().to_owned()]);
+    let menu = |window: &Window| window.query_by_label("As JSON…").is_some();
+    // The one of the toolbar is behind the table.
+    window.get_all_by_label("Export").last().unwrap().click();
+    window.run_steps(3);
+    assert!(menu(&window));
+    press(&mut window, Key::Escape);
+    assert!(!menu(&window));
+    assert!(in_table(&window), "Escape closes one thing at a time");
 }
 
 #[test]
@@ -234,8 +406,7 @@ fn exports_all_files() {
         wav(folder.path(), name);
     }
     let window = start(vec![folder.path().to_owned()]);
-    let items = window.state().items.iter();
-    let reports: Vec<_> = items.map(|i| i.report.clone().unwrap()).collect();
+    let reports = window.state().folder.as_ref().unwrap().reports();
     let json = exported(&reports, Export::Json, false);
     assert!(json.starts_with('[') && json.matches("\"media\"").count() == 2);
     let text = exported(&reports, Export::Text, false);
@@ -281,7 +452,14 @@ fn screenshots() {
         eprintln!("skipped: MEDIARUST_SCREENSHOTS and MEDIARUST_SAMPLES are not set");
         return;
     };
-    let mut window = start(vec![samples]);
+    let mut window = start(vec![samples.clone()]);
+    let save = |window: &mut Window, name: &str| {
+        // Hover shows where the mouse is.
+        window.event(Event::PointerGone);
+        window.run_steps(3);
+        let picture = window.render().unwrap();
+        picture.save(out.join(format!("{name}.png"))).unwrap();
+    };
     for (name, file, view, dark, size) in [
         ("summary", "avc-aac.mp4", "Summary", true, [1000.0, 700.0]),
         ("cover", "cover.m4a", "Summary", false, [1000.0, 700.0]),
@@ -289,27 +467,20 @@ fn screenshots() {
         ("text", "avc-aac.mp4", "Text", false, [1000.0, 700.0]),
         ("small", "avc-aac.mp4", "Tree", false, [480.0, 320.0]),
     ] {
-        let id = window
-            .state()
-            .items
-            .iter()
-            .find(|i| i.name == file)
-            .unwrap()
-            .id;
-        window.state_mut().selected = Some(id);
         window.ctx.set_theme(egui::Theme::from_dark_mode(dark));
         window.set_size(size.into());
-        window.run_steps(3);
+        let rows = &window.state().folder.as_ref().unwrap().rows;
+        let row = rows.iter().position(|row| row.name == file).unwrap();
+        window.state_mut().open_from_folder(row);
+        wait_until(&mut window, "read", idle);
         click(&mut window, view);
-        // Hover shows where the mouse is.
-        window.event(Event::PointerGone);
-        window.run_steps(3);
-        let picture = window.render().unwrap();
-        picture.save(out.join(format!("{name}.png"))).unwrap();
-        window.state_mut().about = true;
-        window.run_steps(3);
-        let picture = window.render().unwrap();
-        picture.save(out.join(format!("{name}-about.png"))).unwrap();
-        window.state_mut().about = false;
+        save(&mut window, name);
+        for (dialog, what) in [(Dialog::About, "about"), (Dialog::Folder, "folder")] {
+            window.state_mut().dialog = Some(dialog);
+            save(&mut window, &format!("{name}-{what}"));
+        }
+        window.state_mut().dialog = None;
     }
+    let mut window = start(vec![samples.join("avc-aac.mp4")]);
+    save(&mut window, "single");
 }

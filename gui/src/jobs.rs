@@ -2,54 +2,82 @@
 
 use eframe::egui::ColorImage;
 use mediarust_core::{Report, files_below, open};
+use std::collections::HashSet;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 /// Covers are shown at this size at most.
 pub const COVER: u32 = 160;
 
-pub struct Analysed {
-    pub path: PathBuf,
-    pub report: Result<Report, String>,
-    pub cover: Option<ColorImage>,
-}
+/// What is known about a file, or why it cannot be read.
+pub type Outcome = Result<Arc<Report>, String>;
 
-/// Reads files, and all files in folders. `found` gets each one as soon as it is there.
-pub fn analyse(paths: &[PathBuf], cancelled: &AtomicBool, mut found: impl FnMut(Analysed)) {
-    for path in paths {
-        let files = match files_below(path) {
-            Ok(files) => files,
-            Err(error) => {
-                let problem = format!("Cannot read {}: {error}", path.display());
-                found(failed(path, problem));
-                continue;
-            }
-        };
-        for file in files {
-            if cancelled.load(Relaxed) {
-                return;
-            }
-            found(match open(&file) {
-                Ok(mut report) => {
-                    let covers = std::mem::take(&mut report.covers);
-                    Analysed {
-                        cover: covers.first().and_then(|c| small(&c.bytes)),
-                        path: file,
-                        report: Ok(report),
-                    }
-                }
-                Err(error) => failed(&file, error.to_string()),
-            });
+/// Reads one file, with its cover.
+pub fn read(path: &Path) -> (Outcome, Option<ColorImage>) {
+    match guarded(path) {
+        Ok(mut report) => {
+            let covers = std::mem::take(&mut report.covers);
+            let cover = covers.first().and_then(|c| small(&c.bytes));
+            (Ok(Arc::new(report)), cover)
         }
+        Err(problem) => (Err(problem), None),
     }
 }
 
-fn failed(path: &Path, problem: String) -> Analysed {
-    Analysed {
-        path: path.to_owned(),
-        report: Err(problem),
-        cover: None,
+/// A crash on one strange file must not end the reading of a whole folder.
+fn guarded(path: &Path) -> Result<Report, String> {
+    match std::panic::catch_unwind(|| open(path)) {
+        Ok(result) => result.map_err(|error| error.to_string()),
+        Err(_) => Err(format!("mediarust crashed on {}", path.display())),
+    }
+}
+
+pub enum Event<'a> {
+    /// How many files there are, before the first one is read.
+    Found(usize),
+    Read(&'a Path, Outcome),
+    /// A file in a folder that is not a media file.
+    Other,
+    /// A folder that could not be read.
+    Problem(String),
+}
+
+/// Reads files, and all files in folders, without covers.
+pub fn scan(paths: &[PathBuf], cancelled: &AtomicBool, report: impl Fn(Event)) {
+    let mut files = Vec::new();
+    let mut seen = HashSet::new();
+    for path in paths {
+        match files_below(path) {
+            Ok(found) => {
+                // Named by the user: shown whatever it is.
+                let named = found.first() == Some(path);
+                let new = found.into_iter().filter(|file| seen.insert(file.clone()));
+                files.extend(new.map(|file| (file, named)));
+            }
+            Err(error) => report(Event::Problem(format!(
+                "Cannot read {}: {error}",
+                path.display()
+            ))),
+        }
+    }
+    report(Event::Found(files.len()));
+    for (file, named) in files {
+        if cancelled.load(Relaxed) {
+            return;
+        }
+        let outcome = guarded(&file).map(|mut report| {
+            // They would fill the memory. Opening the file reads its cover again.
+            report.covers = Vec::new();
+            Arc::new(report)
+        });
+        let known = |report: &Arc<Report>| report.general().has("Format");
+        if named || outcome.as_ref().map_or(true, known) {
+            report(Event::Read(&file, outcome));
+        } else {
+            report(Event::Other);
+        }
     }
 }
 
