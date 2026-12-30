@@ -1,5 +1,3 @@
-<img src="gui/data/mediarust.svg" alt="" width="96">
-
 # mediarust
 
 Shows technical details and tags of media files: a command line program and a window.
