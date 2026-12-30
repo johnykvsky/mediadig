@@ -1,11 +1,11 @@
-# mediarust
+# mediadig
 
 Shows technical details and tags of media files: a command line program and a window.
 A rewrite of the most used parts of [MediaInfo](https://github.com/MediaArea/MediaInfo) in
 Rust, for Linux. It needs neither MediaInfo nor FFmpeg.
 
-[![CI](https://github.com/johnykvsky/mediarust/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/mediarust/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjohnykvsky%2Fmediarust%2Fmain%2FCargo.toml&query=%24.workspace.package.version&prefix=v&label=version&color=brightgreen)
+[![CI](https://github.com/johnykvsky/mediadig/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/mediadig/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjohnykvsky%2Fmediadig%2Fmain%2FCargo.toml&query=%24.workspace.package.version&prefix=v&label=version&color=brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-orange)
 ![Platform: Linux](https://img.shields.io/badge/platform-Linux-lightgrey)
@@ -27,16 +27,16 @@ Rust, for Linux. It needs neither MediaInfo nor FFmpeg.
 
 ## Download
 
-[Releases](https://github.com/johnykvsky/mediarust/releases) have a build of both programs for
+[Releases](https://github.com/johnykvsky/mediadig/releases) have a build of both programs for
 x86-64, made on Ubuntu 24.04: it needs glibc 2.39 or newer, and OpenGL for the window. To install
 it for the current user, with `~/.local/bin` in your `PATH`:
 
 ```sh
-tar -xzf mediarust-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+tar -xzf mediadig-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 update-desktop-database ~/.local/share/applications
 ```
 
-Unlike `make install` below, this does not protect your default programs: mediarust can become
+Unlike `make install` below, this does not protect your default programs: mediadig can become
 the default for file types for which you never chose one.
 
 ## Build and install
@@ -46,10 +46,10 @@ make build
 make install     # for you, in ~/.local
 ```
 
-`make install` adds mediarust to the application menu, to "Open with", and to the right-click
+`make install` adds mediadig to the application menu, to "Open with", and to the right-click
 menu ("Media information") of Nemo (Cinnamon) and Dolphin (KDE). Other file managers have it
 in "Open with". Files keep opening with the programs they opened with before; to make sure of
-that, the installer may write these programs into `~/.config/mimeapps.list`. mediarust becomes
+that, the installer may write these programs into `~/.config/mimeapps.list`. mediadig becomes
 the default only for file types that no program opened.
 
 `make uninstall` removes everything again. For all users:
@@ -60,7 +60,7 @@ The build needs Rust 1.95 and `make`, and no other libraries.
 ## The window
 
 ```sh
-mediarust-gui film.mkv ~/Music
+mediadig-gui film.mkv ~/Music
 ```
 
 Drop a file on it, or open one. **Summary** shows the most important facts, **Tree** and
@@ -88,18 +88,18 @@ ends it.
 | Ctrl+F | Search (Tree and Text) |
 | Ctrl+Shift+C | Copy the report as text |
 | Arrow keys | Previous or next file of the folder |
-| F1 | About mediarust: version and keys |
-| Escape | Close the dialog, or mediarust |
+| F1 | About mediadig: version and keys |
+| Escape | Close the dialog, or mediadig |
 
 ## The command line
 
 ```sh
-mediarust film.mkv                                    # text
-mediarust -f film.mkv                                 # all known values
-mediarust --Output=JSON film.mkv ~/Music              # JSON, also for folders
-mediarust --Output='Video;%Width%x%Height%\n' *.mkv   # own format
-mediarust --Output=file://template.txt film.mkv       # own format from a file
-mediarust --Info-Parameters                           # names for own formats
+mediadig film.mkv                                    # text
+mediadig -f film.mkv                                 # all known values
+mediadig --Output=JSON film.mkv ~/Music              # JSON, also for folders
+mediadig --Output='Video;%Width%x%Height%\n' *.mkv   # own format
+mediadig --Output=file://template.txt film.mkv       # own format from a file
+mediadig --Info-Parameters                           # names for own formats
 ```
 
 In own formats, a part in brackets is written only if all of its fields are known:
@@ -112,7 +112,7 @@ could not be read.
 
 Compared with MediaInfo 26.10, both writing JSON:
 
-| File | mediarust | MediaInfo | |
+| File | mediadig | MediaInfo | |
 |---|---:|---:|---:|
 | Small MP4 | 2.2 ms | 16.2 ms | 7.3× faster |
 | Small JPEG | 1.3 ms | 9.3 ms | 7.1× faster |

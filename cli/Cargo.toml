@@ -1,5 +1,5 @@
 [package]
-name = "mediarust"
+name = "mediadig"
 description = "Shows technical details and tags of media files"
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-mediarust-core = { path = "../core" }
+mediadig-core = { path = "../core" }
 
 [dev-dependencies]
 tempfile = "3"

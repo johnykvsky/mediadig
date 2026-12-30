@@ -1,6 +1,6 @@
 //! The most important facts of each stream, in few lines.
 
-use mediarust_core::{Kind, Report, Stream};
+use mediadig_core::{Kind, Report, Stream};
 
 pub struct Card {
     pub title: String,

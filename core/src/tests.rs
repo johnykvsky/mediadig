@@ -648,7 +648,7 @@ fn damaged_files_do_no_harm() {
     let mut files = vec![wav()[..200].to_vec(), mp4(), mkv(), mp3(), SRT.into()];
     files.extend([photo(), vob(), ape(), dsf(), heic(), flv(), IDX.into()]);
     // More formats, if there is a folder with samples (`make samples`).
-    if let Some(folder) = std::env::var_os("MEDIARUST_SAMPLES") {
+    if let Some(folder) = std::env::var_os("MEDIADIG_SAMPLES") {
         for path in files_below(Path::new(&folder)).unwrap() {
             let bytes = std::fs::read(path).unwrap();
             files.push(bytes[..bytes.len().min(400_000)].to_vec());

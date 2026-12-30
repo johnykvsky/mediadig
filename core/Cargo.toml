@@ -1,5 +1,5 @@
 [package]
-name = "mediarust-core"
+name = "mediadig-core"
 description = "Reads technical details and tags of media files"
 version.workspace = true
 edition.workspace = true

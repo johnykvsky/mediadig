@@ -42,7 +42,7 @@ jobs:
             echo "::error::v$version exists already: raise the version in Cargo.toml"; exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "NAME=mediarust-$version-linux-x86_64" >> "$GITHUB_ENV"
+          echo "NAME=mediadig-$version-linux-x86_64" >> "$GITHUB_ENV"
 
       - name: Install Rust
         run: |
@@ -56,11 +56,11 @@ jobs:
           make install DESTDIR="$PWD/dist/$NAME" PREFIX=
           # `make install` writes the full path of the program, which is not known here.
           share="dist/$NAME/share"
-          install -m644 gui/data/mediarust.desktop "$share/applications/"
-          install -m644 gui/data/mediarust.nemo_action "$share/nemo/actions/"
-          install -m755 gui/data/mediarust-servicemenu.desktop "$share/kio/servicemenus/mediarust.desktop"
-          "dist/$NAME/bin/mediarust" --version
-          "dist/$NAME/bin/mediarust-gui" --version
+          install -m644 gui/data/mediadig.desktop "$share/applications/"
+          install -m644 gui/data/mediadig.nemo_action "$share/nemo/actions/"
+          install -m755 gui/data/mediadig-servicemenu.desktop "$share/kio/servicemenus/mediadig.desktop"
+          "dist/$NAME/bin/mediadig" --version
+          "dist/$NAME/bin/mediadig-gui" --version
           cd dist
           tar --owner=0 --group=0 -czf "$NAME.tar.gz" "$NAME"
           sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256"
@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION" "dist/$NAME.tar.gz" "dist/$NAME.tar.gz.sha256" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "mediarust $VERSION" --generate-notes
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "mediadig $VERSION" --generate-notes
 
       - name: Delete old releases
         env:

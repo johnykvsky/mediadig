@@ -1,7 +1,7 @@
 //! Slow work, for threads: reading media files and small pictures of covers.
 
 use eframe::egui::ColorImage;
-use mediarust_core::{Kind, Report, open};
+use mediadig_core::{Kind, Report, open};
 use std::collections::HashSet;
 use std::io::{self, Cursor};
 use std::path::{Path, PathBuf};
@@ -30,7 +30,7 @@ pub fn read(path: &Path) -> (Outcome, Option<ColorImage>) {
 fn guarded(path: &Path) -> Result<Report, String> {
     match std::panic::catch_unwind(|| open(path)) {
         Ok(result) => result.map_err(|error| error.to_string()),
-        Err(_) => Err(format!("mediarust crashed on {}", path.display())),
+        Err(_) => Err(format!("mediadig crashed on {}", path.display())),
     }
 }
 

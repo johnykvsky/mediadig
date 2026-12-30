@@ -110,7 +110,7 @@ fn json_one(report: &Report) -> String {
         })
         .collect();
     format!(
-        "{{\n\"creatingLibrary\":{{\"name\":\"mediarust\",\"version\":\"{}\"}},\n\
+        "{{\n\"creatingLibrary\":{{\"name\":\"mediadig\",\"version\":\"{}\"}},\n\
          \"media\":{{\"@ref\":{},\"track\":[{}]}}\n}}",
         env!("CARGO_PKG_VERSION"),
         quoted(&report.path.to_string_lossy()),

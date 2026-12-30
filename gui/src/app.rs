@@ -11,7 +11,7 @@ use eframe::egui::{
 };
 use egui_phosphor::regular as icon;
 use folder::{Action, Folder};
-use mediarust_core::{Line, Report, output};
+use mediadig_core::{Line, Report, output};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
@@ -100,7 +100,7 @@ impl File {
             Ok(result) => result,
             Err(TryRecvError::Empty) => return false,
             Err(TryRecvError::Disconnected) => {
-                (Err("Something went wrong inside mediarust.".into()), None)
+                (Err("Something went wrong inside mediadig.".into()), None)
             }
         };
         self.loading = None;
@@ -313,7 +313,7 @@ impl App {
         });
         if crashed {
             self.picking = false;
-            self.problem = Some("Something went wrong inside mediarust.".to_owned());
+            self.problem = Some("Something went wrong inside mediadig.".to_owned());
         }
         for message in news {
             match message {
@@ -340,8 +340,8 @@ impl App {
     /// The window is named after its file, to tell several apart.
     fn update_title(&mut self) {
         let title = match &self.file {
-            Some(file) => format!("{} – mediarust", file_name(&file.path)),
-            None => "mediarust".to_owned(),
+            Some(file) => format!("{} – mediadig", file_name(&file.path)),
+            None => "mediadig".to_owned(),
         };
         if self.title != title {
             self.ctx
@@ -427,7 +427,7 @@ impl App {
         // The right side first: the rest gets the space that is left.
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let hint = "About mediarust, and its keys (F1)";
+                let hint = "About mediadig, and its keys (F1)";
                 if tool(ui, true, icon::QUESTION, "About", hint).clicked() {
                     self.show(Dialog::About);
                 }
@@ -696,7 +696,7 @@ impl App {
     fn show_about(&mut self, ctx: &Context) {
         let modal = Modal::new(Id::unique("about")).show(ctx, |ui| {
             ui.set_max_width(380.0);
-            ui.heading(format!("mediarust {VERSION}"));
+            ui.heading(format!("mediadig {VERSION}"));
             ui.label(
                 "Shows technical details and tags of video, audio, subtitle and picture files.",
             );
@@ -718,7 +718,7 @@ impl App {
                         (&ctx.format_shortcut(&COPY), "Copy the report as text"),
                         ("Arrow keys", "Previous or next file of the folder"),
                         ("F1", "Show this"),
-                        ("Escape", "Close the dialog, or mediarust"),
+                        ("Escape", "Close the dialog, or mediadig"),
                     ] {
                         ui.strong(keys);
                         ui.label(what);

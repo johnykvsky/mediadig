@@ -1,5 +1,5 @@
 [package]
-name = "mediarust-gui"
+name = "mediadig-gui"
 description = "Window that shows technical details and tags of media files"
 version.workspace = true
 edition.workspace = true
@@ -16,7 +16,7 @@ egui_extras = { version = "0.38.1", default-features = false }
 egui-phosphor = { version = "0.15", default-features = false, features = ["regular"] }
 # For covers. Other formats are rare there.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
-mediarust-core = { path = "../core" }
+mediadig-core = { path = "../core" }
 rfd = "0.18"
 # Not used in code. Same version as eframe uses: without this feature the
 # window has no title bar on GNOME Wayland.

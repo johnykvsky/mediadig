@@ -1,4 +1,4 @@
-//! The window. The reading of media files is in `mediarust-core`.
+//! The window. The reading of media files is in `mediadig-core`.
 
 mod app;
 mod atomic_file;
@@ -11,10 +11,10 @@ use std::path::PathBuf;
 
 /// Also the name of the .desktop file and its StartupWMClass, so that desktops
 /// find the icon.
-const APP_ID: &str = "mediarust";
+const APP_ID: &str = "mediadig";
 
 /// For X11. Wayland takes the icon from the .desktop file. Made by `make icon`.
-const ICON: &[u8] = include_bytes!("../data/mediarust.png");
+const ICON: &[u8] = include_bytes!("../data/mediadig.png");
 
 fn main() -> eframe::Result {
     // `args()` would panic on a file name that is not UTF-8.
@@ -22,12 +22,12 @@ fn main() -> eframe::Result {
     if let [only] = &paths[..]
         && only.as_os_str() == "--version"
     {
-        println!("mediarust-gui {}", env!("CARGO_PKG_VERSION"));
+        println!("mediadig-gui {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_title("mediarust")
+            .with_title("mediadig")
             .with_app_id(APP_ID)
             // An empty one keeps egui's own away.
             .with_icon(eframe::icon_data::from_png_bytes(ICON).unwrap_or_default())

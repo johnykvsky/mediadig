@@ -1,14 +1,11 @@
 [Desktop Entry]
-Type=Application
-Name=mediarust
-GenericName=Media Information
-GenericName[pl]=Informacje o multimediach
-Comment=Show technical details and tags of media files
-Comment[pl]=Szczegóły techniczne i tagi plików multimedialnych
-Exec=mediarust-gui %F
-Icon=mediarust
-Terminal=false
-Categories=AudioVideo;
-Keywords=mediainfo;codec;bitrate;video;audio;subtitles;metadata;tags;
+Type=Service
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
 MimeType=video/mp4;video/x-m4v;video/quicktime;video/x-matroska;video/webm;video/vnd.avi;video/x-msvideo;video/mp2t;video/ogg;video/x-theora+ogg;audio/mpeg;audio/mp4;audio/x-m4b;audio/aac;audio/ac3;audio/eac3;audio/vnd.dts;audio/flac;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/x-flac+ogg;audio/vnd.wave;audio/x-wav;audio/x-matroska;audio/webm;application/x-subrip;text/x-ssa;image/jpeg;image/png;image/gif;image/webp;video/x-ms-wmv;audio/x-ms-wma;application/vnd.ms-asf;video/x-ms-asf;video/x-flv;video/mpeg;audio/x-ape;audio/x-wavpack;audio/x-dsf;audio/x-dff;audio/vnd.dolby.mlp;image/heif;image/avif;
-StartupWMClass=mediarust
+Actions=mediadig
+
+[Desktop Action mediadig]
+Name=Media information
+Name[pl]=Informacje o multimediach
+Exec=mediadig-gui %F
+Icon=mediadig

@@ -9,7 +9,7 @@ use eframe::egui::{
     ScrollArea, Sense, Sides, Stroke, TextFormat, TextStyle, Ui, vec2,
 };
 use egui_extras::{Column, TableBuilder};
-use mediarust_core::Report;
+use mediadig_core::Report;
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compares mediarust with MediaInfo. Usage: compare.py FILE...
+"""Compares mediadig with MediaInfo. Usage: compare.py FILE...
 
-Prints for each file the fields that differ: "-" is MediaInfo, "+" is mediarust."""
+Prints for each file the fields that differ: "-" is MediaInfo, "+" is mediadig."""
 import json, pathlib, subprocess, sys
 
-ours = pathlib.Path(__file__).resolve().parent.parent / "target/debug/mediarust"
+ours = pathlib.Path(__file__).resolve().parent.parent / "target/debug/mediadig"
 IGNORED = {"File_Modified_Date_Local", "File_Created_Date", "File_Created_Date_Local"}
 
 

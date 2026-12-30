@@ -1,14 +1,14 @@
 //! The command line program. Options are those of `mediainfo`.
 
-use mediarust_core::output::{self, Template};
-use mediarust_core::{Report, files_below, open};
+use mediadig_core::output::{self, Template};
+use mediadig_core::{Report, files_below, open};
 use std::ffi::OsString;
 use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 const HELP: &str = "\
-Usage: mediarust [OPTIONS] FILE...
+Usage: mediadig [OPTIONS] FILE...
 
 Shows technical details and tags of media files. Folders are searched for files.
 
@@ -70,7 +70,7 @@ fn parse(args: impl Iterator<Item = OsString>) -> Result<Command, String> {
             ("-h" | "--help", _) => return Ok(Command::Print(HELP.to_owned())),
             ("--version", _) => {
                 let version = env!("CARGO_PKG_VERSION");
-                return Ok(Command::Print(format!("mediarust {version}\n")));
+                return Ok(Command::Print(format!("mediadig {version}\n")));
             }
             ("--info-parameters", _) => return Ok(Command::Print(output::field_names())),
             ("-f" | "--full", None | Some("1")) => options.full = true,
@@ -125,7 +125,7 @@ fn run(options: &Options) -> Result<bool, String> {
     let mut reports = Vec::new();
     let mut fine = true;
     let mut complain = |problem: String| {
-        eprintln!("mediarust: {problem}");
+        eprintln!("mediadig: {problem}");
         fine = false;
     };
     for path in &options.paths {
@@ -170,7 +170,7 @@ fn main() -> ExitCode {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(problem) => {
-            eprintln!("mediarust: {problem}");
+            eprintln!("mediadig: {problem}");
             ExitCode::FAILURE
         }
     }

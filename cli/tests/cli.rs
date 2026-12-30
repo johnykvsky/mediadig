@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn run(args: &[&str], files: &[&Path]) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_mediarust"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mediadig"));
     command.args(args).args(files).output().unwrap()
 }
 
@@ -59,7 +59,7 @@ fn unusual_names() {
     assert!(run(&["--Output=JSON"], &[&odd]).status.success());
     // Looks like an option.
     subtitles(folder.path(), "-f.srt");
-    let mut command = Command::new(env!("CARGO_BIN_EXE_mediarust"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mediadig"));
     let output = command
         .current_dir(folder.path())
         .args(["--", "-f.srt"])

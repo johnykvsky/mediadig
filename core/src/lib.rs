@@ -1,9 +1,9 @@
 //! Reads technical details and tags of media files, with the field names of MediaInfo.
 //!
 //! ```no_run
-//! let report = mediarust_core::open("film.mkv".as_ref())?;
-//! print!("{}", mediarust_core::output::text(&report, false));
-//! # Ok::<(), mediarust_core::Error>(())
+//! let report = mediadig_core::open("film.mkv".as_ref())?;
+//! print!("{}", mediadig_core::output::text(&report, false));
+//! # Ok::<(), mediadig_core::Error>(())
 //! ```
 
 mod bits;

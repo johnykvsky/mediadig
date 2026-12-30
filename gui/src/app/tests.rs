@@ -215,7 +215,7 @@ fn a_single_file_opens_without_the_table() {
     let folder = folder(&["a.wav", "b.wav"]);
     let mut window = start(vec![folder.path().join("a.wav")]);
     assert_eq!(shown(&window).as_deref(), Some("a.wav"));
-    assert_eq!(window.state().title, "a.wav – mediarust");
+    assert_eq!(window.state().title, "a.wav – mediadig");
     assert!(!in_table(&window));
     assert!(window.query_by_label("Next file").is_none());
     press(&mut window, Key::ArrowRight);
@@ -268,7 +268,7 @@ fn subfolders_are_only_read_when_asked_for() {
 fn a_folder_shows_only_video_and_audio() {
     let folder = folder(&["a.wav"]);
     let picture = folder.path().join("cover.png");
-    fs::write(&picture, include_bytes!("../../data/mediarust.png")).unwrap();
+    fs::write(&picture, include_bytes!("../../data/mediadig.png")).unwrap();
     let subtitles = "1\n00:00:01,000 --> 00:00:02,000\nHello\n";
     fs::write(folder.path().join("film.srt"), subtitles).unwrap();
     // One black pixel.
@@ -557,16 +557,16 @@ fn an_idle_window_does_not_draw() {
     assert!(delay.unwrap() > Duration::from_secs(1), "{delay:?}");
 }
 
-/// Pictures for people: MEDIARUST_SCREENSHOTS names a folder for them, and
-/// MEDIARUST_SAMPLES one with media files.
+/// Pictures for people: MEDIADIG_SCREENSHOTS names a folder for them, and
+/// MEDIADIG_SAMPLES one with media files.
 #[test]
 fn screenshots() {
     let variable = |name| std::env::var_os(name).map(PathBuf::from);
     let (Some(out), Some(samples)) = (
-        variable("MEDIARUST_SCREENSHOTS"),
-        variable("MEDIARUST_SAMPLES"),
+        variable("MEDIADIG_SCREENSHOTS"),
+        variable("MEDIADIG_SAMPLES"),
     ) else {
-        eprintln!("skipped: MEDIARUST_SCREENSHOTS and MEDIARUST_SAMPLES are not set");
+        eprintln!("skipped: MEDIADIG_SCREENSHOTS and MEDIADIG_SAMPLES are not set");
         return;
     };
     let mut window = start(vec![samples.clone()]);
